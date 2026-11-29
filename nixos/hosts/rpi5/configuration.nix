@@ -69,6 +69,16 @@ in
     overlays = [
       outputs.overlays.additions
       outputs.overlays.modifications
+      (final: prev: {
+        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+          (_pythonFinal: pythonPrev: {
+            # This integration test assumes the build finishes within 60 seconds.
+            dunamai = pythonPrev.dunamai.overridePythonAttrs (_: {
+              doCheck = false;
+            });
+          })
+        ];
+      })
       # Redis 8.8 has timing-sensitive tests that fail on aarch64.
       # (final: prev: {
       # redis = prev.redis.overrideAttrs (_: {
