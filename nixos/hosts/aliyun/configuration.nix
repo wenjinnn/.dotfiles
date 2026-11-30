@@ -16,14 +16,6 @@
       inherit config me;
       domain = me.domain;
     })
-    (k3s {
-      role = "server";
-      serverAddr = "https://nixos:6443";
-      moreExtraFlags = [
-        "--node-label=infra=aliyun"
-        "--node-taint=infra=headscale:NoSchedule"
-      ];
-    })
     firewall
     sops
     tailscale
@@ -43,12 +35,6 @@
     openssh.enable = true;
     tailscale.useRoutingFeatures = "both";
   };
-
-  # Keep the Headscale control plane preferred if the small VM reaches memory
-  # pressure while k3s/etcd is active.
-  systemd.services.headscale.serviceConfig.OOMScoreAdjust = -900;
-
-  users.groups.k3sconfig = { };
 
   environment.systemPackages = map lib.lowPrio [
     pkgs.curl
