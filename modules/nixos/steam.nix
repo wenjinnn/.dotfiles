@@ -9,6 +9,7 @@
   nix.settings = inputs.aagl.nixConfig;
 
   programs = {
+    gamemode.enable = true;
     anime-game-launcher.enable = true;
     gamescope = {
       enable = true;
@@ -44,6 +45,5 @@
 
   environment.systemPackages = with pkgs; [
     mangohud
-    gamemode
   ];
 }

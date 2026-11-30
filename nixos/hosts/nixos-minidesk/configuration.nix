@@ -1,22 +1,26 @@
 {
-  inputs,
   lib,
   modulesPath,
   outputs,
   pkgs,
+  config,
   ...
 }:
 let
+  genshinAagl = pkgs.writeShellScriptBin "genshin-aagl" ''
+    exec /run/current-system/sw/bin/anime-game-launcher --run-game "$@"
+  '';
   steamLauncher = pkgs.writeShellScript "minidesk-steam" ''
     set -o pipefail
     ${pkgs.gamescope}/bin/gamescope \
-      --hdr-enabled -O HDMI-A-1 --mangoapp --rt --steam \
-      -- steam -pipewire-dmabuf -tenfoot 2>&1 | ${pkgs.systemd}/bin/systemd-cat --identifier=minidesk-gamescope
+      --hdr-enabled --hdr-itm-enabled -f -O HDMI-A-1 --mangoapp --rt --steam --force-grab-cursor \
+      -- ${config.programs.steam.package}/bin/steam -pipewire-dmabuf -gamepadui -steamdeck -steamos3 2>&1 | \
+      ${pkgs.systemd}/bin/systemd-cat --identifier=minidesk-gamescope
   '';
 in
 {
   imports = [
-    inputs.aagl.nixosModules.default
+    outputs.nixosModules.steam
     (modulesPath + "/installer/scan/not-detected.nix")
   ]
   ++ (with outputs.nixosModules; [
@@ -27,8 +31,6 @@ in
       serverAddr = "https://nixos.ts.wenjin.me:6443";
     })
   ]);
-
-  nix.settings = inputs.aagl.nixConfig;
 
   networking.hostName = "nixos-minidesk";
   networking.networkmanager.enable = true;
@@ -43,7 +45,7 @@ in
   boot.kernelModules = [ "kvm-amd" ];
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Launch the Steam session directly on the connected discrete-GPU HDMI output.
+  # Launch Steam's Gamepad UI directly in Gamescope.
   systemd.services.greetd = {
     after = [ "mihomo.service" ];
     wants = [ "mihomo.service" ];
@@ -60,37 +62,12 @@ in
     };
   };
 
-  programs = {
-    anime-game-launcher.enable = true;
-    gamescope = {
-      enable = true;
-      enableWsi = true;
-      capSysNice = true;
-    };
-    steam = {
-      enable = true;
-      remotePlay.openFirewall = true;
-      dedicatedServer.openFirewall = true;
-      localNetworkGameTransfers.openFirewall = true;
-      gamescopeSession.enable = true;
-      protontricks.enable = true;
-      extest.enable = true;
-      extraCompatPackages = [ pkgs.proton-ge-bin ];
-      extraPackages = [ pkgs.gamescope ];
-    };
-  };
-
-  services.scx-loader = {
-    enable = true;
-    config.default_sched = "scx_lavd";
-  };
-
-  environment.systemPackages = with pkgs; [
-    gamemode
-    mangohud
-    rsync
-    bluetui
-  ];
+  environment.systemPackages =
+    (with pkgs; [
+      rsync
+      bluetui
+    ])
+    ++ [ genshinAagl ];
 
   # Match the nixos host: use QEMU user-mode emulation to build AArch64 packages for RPi5.
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
