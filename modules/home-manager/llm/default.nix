@@ -9,14 +9,14 @@ let
   anthropic-skills = pkgs.fetchFromGitHub {
     owner = "anthropics";
     repo = "skills";
-    rev = "2c5958ecac7cee2b583967a2c4981d0f4a75c579";
-    sha256 = "sha256-dRCZrNarCCJFuvATgfW6qmwwVS5HGFXNVGOhbVZd7LA=";
+    rev = "e4bb5d960d87126ff3b3a8af1a104b7db67560ba";
+    sha256 = "sha256-Gr9LatjawHHK9uKpoclWoiDHZ0NTpP3/4Pmeatl8p/Q=";
   };
   juliusbrussee-caveman = pkgs.fetchFromGitHub {
     owner = "JuliusBrussee";
     repo = "caveman";
-    rev = "3dc497a7f858c774d6e15b25e8c6120ef3a0eda8";
-    sha256 = "sha256-I/pMhDvXZp8KOGhWRCNeSIz+3z4ag1m6wdo6kl+JbXs=";
+    rev = "41d4d9afb04a62a4ced3285326998b44895493b1";
+    sha256 = "sha256-Bn//lvscv7BdqvpNE1pg8xJFacYOQjtd7jEKIb63oso=";
   };
   obra-superpowers = pkgs.fetchFromGitHub {
     owner = "obra";
@@ -27,29 +27,29 @@ let
   mattpocock-skills-src = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d";
-    sha256 = "sha256-3vhd77xfZjKUYJsIwPFevIZPUAzUgZXr0RYj5NQrBwk=";
+    rev = "adadb05629fd2a12717e1db6b4aa698116b6c3c9";
+    sha256 = "sha256-d9dKRmnaJzyaeEU32gMf2VgZtfTu6vJ75nUtrxmxaLE=";
   };
   dietrichgebert-ponytail = pkgs.fetchFromGitHub {
     owner = "DietrichGebert";
     repo = "ponytail";
-    rev = "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846";
-    sha256 = "sha256-PhPtZbeX2wBp19GtWRy+fV93+fFYZe5S487eXPDl/us=";
+    rev = "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10";
+    sha256 = "sha256-5m6JW3U6EMYUg4YVLh7nRRTWGY3shrFQ0wK0bediVFc=";
   };
   ppt-master-skill-src = pkgs.fetchFromGitHub {
     owner = "hugohe3";
     repo = "ppt-master";
-    rev = "3c6ffd0ee6d6e31aa9ca316bd157173802e3526f";
-    sha256 = "sha256-WW9cnGg5TKix2iml9oXqHOepXJX5tuVZrlnexOhOWL0=";
+    rev = "ecc52633e52b010b42cc74264500d5b8aadf170b";
+    sha256 = "sha256-2FJ81BJ0QtGblHVO27y/En76Y/7P3Q3bByxnzrIn3MM=";
   };
   ppt-master-skill = "${ppt-master-skill-src}/skills/ppt-master";
   xlsx = "${anthropic-skills}/skills/xlsx";
   pi-subagents-typebox = pkgs.stdenvNoCC.mkDerivation {
     pname = "pi-subagents-typebox";
-    version = "1.4.6";
+    version = "1.4.7";
     src = pkgs.fetchurl {
-      url = "https://registry.npmjs.org/typebox/-/typebox-1.4.6.tgz";
-      hash = "sha512-Yh8Mi4hzD7gqcuv9ZIk6HK1KVJKubTlfxaNxkrYK35HCvxoCjCuWVr8cBjQ/ChfA7yliPteJEBWHGFVGWDuF5Q==";
+      url = "https://registry.npmjs.org/typebox/-/typebox-1.4.7.tgz";
+      hash = "sha512-KonYdBj3gOgG/rH96TlUs/f+eaEDqiKRW7KU4/LE/tEjEnRCcfpYLofBfHfNMBAiBosmY55e4YeCPuE+NXmJtg==";
     };
     nativeBuildInputs = [ pkgs.gnutar ];
     dontUnpack = true;
@@ -88,8 +88,8 @@ let
   claude-plugins-official = pkgs.fetchFromGitHub {
     owner = "anthropics";
     repo = "claude-plugins-official";
-    rev = "0412be76f50ab4f4f8abff3753efa9269fbbca5b";
-    sha256 = "sha256-mKi7wkI60esAVbrxGQu+CRNE3Sc7ypwrnv9s+Ps+I9o=";
+    rev = "0fbfda5a91f4adc311daca25acc99132f40f0b6e";
+    sha256 = "sha256-J9pxacOMDz6wEHJHo5d0JhLfR/95hhJwUz1RmHqRvcI=";
   };
   personnal-skill = ./skills;
   # Copy a skill dir and add `disable-model-invocation: true` to its SKILL.md
