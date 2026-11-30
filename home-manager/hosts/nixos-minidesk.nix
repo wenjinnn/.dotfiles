@@ -30,6 +30,10 @@
   };
 
   programs.bash.enable = true;
+  programs.btop = {
+    enable = true;
+    settings.vim_keys = true;
+  };
 
   systemd.user.services.easyeffects = {
     Install.WantedBy = [ "default.target" ];
