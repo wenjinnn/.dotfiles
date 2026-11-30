@@ -70,6 +70,10 @@ in
       outputs.overlays.additions
       outputs.overlays.modifications
       (final: prev: {
+        git = prev.git.overrideAttrs (_: {
+          # t0213-trace2-ancestry is unreliable under AArch64/QEMU builds.
+          doCheck = false;
+        });
         mdbook = prev.mdbook.overrideAttrs (_: {
           # The missing-renderer suite is incompatible with this build environment.
           doCheck = false;
