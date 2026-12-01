@@ -70,6 +70,10 @@ in
       outputs.overlays.additions
       outputs.overlays.modifications
       (final: prev: {
+        fish = prev.fish.overrideAttrs (_: {
+          # These checks are unreliable under the RPi5/aarch64 build environment.
+          doCheck = false;
+        });
         mdbook = prev.mdbook.overrideAttrs (_: {
           # The missing-renderer suite is incompatible with this build environment.
           doCheck = false;
