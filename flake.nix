@@ -10,7 +10,6 @@
       # nix community's cache server
       "https://nix-community.cachix.org"
       "https://nixos-raspberrypi.cachix.org"
-      "https://arm.cachix.org"
       "https://wenjinnn.cachix.org"
     ];
 
@@ -19,7 +18,6 @@
       # nix community's cache server public key
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
-      "arm.cachix.org-1:K3XjAeWPgWkFtSS9ge5LJSLw3xgnNqyOaG7MDecmTQ8="
       "wenjinnn.cachix.org-1:g4YUsgvT21EYKUP4n9p677m5SwJ85gX3NSi+P5wyFKg="
     ];
   };
@@ -72,10 +70,13 @@
       url = "github:nix-community/neovim-nightly-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # follow `main` branch of this repository, considered being stable
+    nixos-raspberrypi = {
+      url = "github:nvmd/nixos-raspberrypi/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixos-hardware.url = "github:nixos/nixos-hardware";
     nix-on-droid.url = "github:nix-community/nix-on-droid/release-23.11";
-    # follow `main` branch of this repository, considered being stable
-    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
 
   };
 
