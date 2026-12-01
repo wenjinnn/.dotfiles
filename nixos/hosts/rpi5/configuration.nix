@@ -70,6 +70,12 @@ in
       outputs.overlays.additions
       outputs.overlays.modifications
       (final: prev: {
+        nix-functional-tests = prev.nix-functional-tests.overrideAttrs (_: {
+          # The full Nix functional suite is not needed on the target RPi5
+          # and runs for hours under the AArch64 build environment.
+          doCheck = false;
+          doInstallCheck = false;
+        });
         fish = prev.fish.overrideAttrs (_: {
           # These checks are unreliable under the RPi5/aarch64 build environment.
           doCheck = false;
