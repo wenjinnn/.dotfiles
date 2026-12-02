@@ -69,43 +69,43 @@ in
     overlays = lib.mkAfter [
       outputs.overlays.additions
       outputs.overlays.modifications
-      (final: prev: {
-        nix = prev.nix.overrideAttrs (_: {
-          # Nix 2.35 builds its functional suite as an internal check input,
-          # not as a top-level nixpkgs attribute. Disable the parent package's
-          # check phase on the target RPi5 to avoid building that suite.
-          doCheck = false;
-        });
-        fish = prev.fish.overrideAttrs (_: {
-          # These checks are unreliable under the RPi5/aarch64 build environment.
-          doCheck = false;
-        });
-        mdbook = prev.mdbook.overrideAttrs (_: {
-          # The missing-renderer suite is incompatible with this build environment.
-          doCheck = false;
-        });
-        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-          (_pythonFinal: pythonPrev: {
-            # These suites are timing-sensitive or unreliable under the
-            # RPi5/aarch64 build environment; runtime code is unchanged.
-            chardet = pythonPrev.chardet.overridePythonAttrs (_: {
-              doCheck = false;
-            });
-            dunamai = pythonPrev.dunamai.overridePythonAttrs (_: {
-              doCheck = false;
-            });
-            hypothesis = pythonPrev.hypothesis.overridePythonAttrs (_: {
-              doCheck = false;
-            });
-            mypy = pythonPrev.mypy.overridePythonAttrs (_: {
-              doCheck = false;
-            });
-            numpy = pythonPrev.numpy.overridePythonAttrs (_: {
-              doCheck = false;
-            });
-          })
-        ];
-      })
+      # (final: prev: {
+      #   nix = prev.nix.overrideAttrs (_: {
+      #     # Nix 2.35 builds its functional suite as an internal check input,
+      #     # not as a top-level nixpkgs attribute. Disable the parent package's
+      #     # check phase on the target RPi5 to avoid building that suite.
+      #     doCheck = false;
+      #   });
+      #   fish = prev.fish.overrideAttrs (_: {
+      #     # These checks are unreliable under the RPi5/aarch64 build environment.
+      #     doCheck = false;
+      #   });
+      #   mdbook = prev.mdbook.overrideAttrs (_: {
+      #     # The missing-renderer suite is incompatible with this build environment.
+      #     doCheck = false;
+      #   });
+      #   pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+      #     (_pythonFinal: pythonPrev: {
+      #       # These suites are timing-sensitive or unreliable under the
+      #       # RPi5/aarch64 build environment; runtime code is unchanged.
+      #       chardet = pythonPrev.chardet.overridePythonAttrs (_: {
+      #         doCheck = false;
+      #       });
+      #       dunamai = pythonPrev.dunamai.overridePythonAttrs (_: {
+      #         doCheck = false;
+      #       });
+      #       hypothesis = pythonPrev.hypothesis.overridePythonAttrs (_: {
+      #         doCheck = false;
+      #       });
+      #       mypy = pythonPrev.mypy.overridePythonAttrs (_: {
+      #         doCheck = false;
+      #       });
+      #       numpy = pythonPrev.numpy.overridePythonAttrs (_: {
+      #         doCheck = false;
+      #       });
+      #     })
+      #   ];
+      # })
       # (final: prev: {
       #   mdbook = prev.mdbook.overrideAttrs (_: {
       #     # The missing-renderer suite is incompatible with this build environment.
