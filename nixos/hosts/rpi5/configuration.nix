@@ -756,10 +756,6 @@ in
     "a+ /home/wenjin/Videos - - - - u:aria2:--x"
   ];
 
-  services.journald.extraConfig = ''
-    SystemMaxUse=100M
-  '';
-
   networking.hostName = "rpi${config.boot.loader.raspberry-pi.variant}";
 
   boot.loader.raspberry-pi.bootloader = "kernel";
