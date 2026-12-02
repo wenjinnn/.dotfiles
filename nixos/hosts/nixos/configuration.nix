@@ -44,6 +44,7 @@ in
     systemd-boot
     waydroid
     bluetooth
+    mail
     steam
     de
     fingerprint
