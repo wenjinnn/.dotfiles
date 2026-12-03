@@ -211,9 +211,6 @@ in
 
   environment.systemPackages = with pkgs; [
     home-manager
-    nodejs
-    claude-code
-    opencode
     tmux
     gnumake
     neovim
