@@ -62,10 +62,6 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    disko-rpi = {
-      url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixos-raspberrypi/nixpkgs";
-    };
     stylix = {
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -94,7 +90,6 @@
       nix-index-database,
       nixos-raspberrypi,
       disko,
-      disko-rpi,
       ...
     }@inputs:
     let
@@ -212,7 +207,7 @@
                 usb-gadget-ethernet
                 trusted-nix-caches
                 nixpkgs-rpi
-                disko-rpi.nixosModules.disko
+                disko.nixosModules.disko
                 sops-nix.nixosModules.sops
                 nur.modules.nixos.default
                 ./nixos/hosts/rpi5/configuration.nix
