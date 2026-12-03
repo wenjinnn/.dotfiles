@@ -143,6 +143,7 @@
       auto-detect-interface: true
       strict-route: true
       exclude-interface:
+        - "tailscale0"
         - "cni0"
         - "flannel.1"
         - "veth*"
@@ -472,7 +473,7 @@
     rules:
       - PROCESS-NAME-REGEX,.*amule.*,DIRECT
       - PROCESS-NAME-REGEX,.*aria2c.*,DIRECT
-      # - PROCESS-NAME-REGEX,.*tailscale*,DIRECT
+      - PROCESS-NAME-REGEX,.*tailscale.*,DIRECT
       - GEOSITE,private,DIRECT,no-resolve
       - GEOIP,private,DIRECT,no-resolve
       - IP-CIDR,172.1.1.0/24,DIRECT,no-resolve
