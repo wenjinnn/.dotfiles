@@ -64,16 +64,11 @@ in
   ];
 
   nixpkgs = {
+    buildPlatform = "x86_64-linux";
     # You can add overlays here
     overlays = lib.mkAfter [
       outputs.overlays.additions
       outputs.overlays.modifications
-      (final: prev: {
-        # These compression integration tests fail on aarch64 with optional codecs disabled.
-        ripgrep = prev.ripgrep.overrideAttrs (_: {
-          doCheck = false;
-        });
-      })
       # (final: prev: {
       #   nix = prev.nix.overrideAttrs (_: {
       #     # Nix 2.35 builds its functional suite as an internal check input,
