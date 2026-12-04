@@ -346,7 +346,6 @@ in
       appstoreEnable = true;
       config = {
         dbtype = "pgsql";
-        adminpassFile = config.sops.secrets.NEXTCLOUD_ADMIN_PASS.path;
       };
       settings = {
         overwriteprotocol = "http";
@@ -365,7 +364,6 @@ in
     postgresql.enable = true;
     home-assistant = {
       enable = true;
-      openFirewall = true;
       customComponents = with pkgs.home-assistant-custom-components; [
         xiaomi_home
         xiaomi_gateway3
