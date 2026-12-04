@@ -15,30 +15,7 @@
     fcitx5
     mpv
     ghostty
-    paseo
   ];
-
-  sops.secrets.PASEO_PASSWORD = { };
-
-  services.paseo = {
-    enable = true;
-    listenAddress = "0.0.0.0";
-    hostnames = true;
-    relay.enable = false;
-    settings.features.webUi.enabled = true;
-    connectedHosts = [
-      {
-        label = "nixos-wsl";
-        endpoint = "tcp://nixos-wsl-1.ts.${me.domain}:6767";
-        passwordFile = config.sops.secrets.PASEO_PASSWORD.path;
-      }
-      {
-        label = "rpi5";
-        endpoint = "tcp://rpi5.ts.${me.domain}:6767";
-        passwordFile = config.sops.secrets.PASEO_PASSWORD.path;
-      }
-    ];
-  };
 
   # nixpkgs.config.permittedInsecurePackages = [
   #   "openssl-1.1.1w"

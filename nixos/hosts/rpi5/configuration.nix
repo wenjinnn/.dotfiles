@@ -54,7 +54,6 @@ in
     tailscale
     cachix
     podman
-    paseo
     reef-roll-filter-ble-gateway
     ../../users.nix
     ./disko-usb-btrfs.nix

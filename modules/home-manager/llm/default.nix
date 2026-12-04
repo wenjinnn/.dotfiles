@@ -135,7 +135,6 @@ in
       # claude-agent-acp
       # codex-acp
       pi-acp
-      paseo
     ]
     ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [ qmd ];
 

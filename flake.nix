@@ -284,7 +284,6 @@
           modules = [
             # > Our main home-manager configuration file <
             ./home-manager/home.nix
-            ./home-manager/hosts/nixos-wsl.nix
             nur.modules.homeManager.default
             stylix.homeModules.stylix
             nix-index-database.homeModules.nix-index
