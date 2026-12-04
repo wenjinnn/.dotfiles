@@ -65,10 +65,27 @@ in
 
   nixpkgs = {
     buildPlatform = "x86_64-linux";
+    hostPlatform = "aarch64-linux";
     # You can add overlays here
     overlays = lib.mkAfter [
       outputs.overlays.additions
       outputs.overlays.modifications
+      (final: prev: {
+        kubernetes = prev.kubernetes.overrideAttrs (_: {
+          # Kubernetes does not infer the Nix cross-compilation platform.
+          env.KUBE_BUILD_PLATFORMS =
+            "${final.stdenv.hostPlatform.go.GOOS}/${final.stdenv.hostPlatform.go.GOARCH}";
+        });
+        home-assistant = prev.home-assistant.override {
+          packageOverrides = _pythonFinal: pythonPrev: {
+            # ruff is a test-only dependency but is incorrectly checked as a
+            # runtime dependency by this cross-built wheel.
+            hassfest = pythonPrev.hassfest.overridePythonAttrs (_: {
+              dontCheckRuntimeDeps = true;
+            });
+          };
+        };
+      })
       # (final: prev: {
       #   nix = prev.nix.overrideAttrs (_: {
       #     # Nix 2.35 builds its functional suite as an internal check input,
