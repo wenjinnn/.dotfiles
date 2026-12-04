@@ -13,6 +13,7 @@ let
   steamLauncher = pkgs.writeShellScript "minidesk-steam" ''
     set -o pipefail
     ${pkgs.gamescope}/bin/gamescope \
+      --prefer-vk-device 1002:747e \
       --hdr-enabled --hdr-itm-enabled -f -O HDMI-A-1 --mangoapp --rt --steam --force-grab-cursor \
       -- ${config.programs.steam.package}/bin/steam -pipewire-dmabuf -gamepadui -steamdeck -steamos3 2>&1 | \
       ${pkgs.systemd}/bin/systemd-cat --identifier=minidesk-gamescope
