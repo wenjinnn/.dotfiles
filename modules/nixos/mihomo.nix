@@ -302,7 +302,8 @@
         - SA
         - netherlands
         use:
-        - p1
+        - p2
+        - p3
         filter: "S1|S2"
       - name: steam
         type: url-test
@@ -329,6 +330,7 @@
         - USA
         use:
         - p1
+        - p3
         filter: "US|TW|SG|JA|HK|D1"
       - name: universal
         type: select
@@ -481,6 +483,9 @@
       - DOMAIN-SUFFIX,open-meteo.com,DIRECT
       - DOMAIN-SUFFIX,nixos.org,JMS
       - DOMAIN-SUFFIX,cachix.org,JMS
+      - DOMAIN-SUFFIX,missav.ai,video
+      - DOMAIN-SUFFIX,javmost.ws,video
+      - DOMAIN-SUFFIX,pornhub.com,video
       - DOMAIN,api.noctalia.dev,DIRECT
       # 若需禁用 QUIC 请取消注释 QUIC 两条规则
       # 防止 YouTube 等使用 QUIC 导致速度不佳, 禁用 443 端口 UDP 流量（不包括国内）
@@ -488,6 +493,7 @@
       - AND,((RULE-SET,anti-AD),(NOT,((RULE-SET,anti-AD-white)))),ad-block # 感谢 Telegram @nextyahooquery 提供的建议
     # - GEOSITE,biliintl,video
     # - GEOSITE,bilibili,video
+      - GEOSITE,category-media,video
       - GEOSITE,category-ads-all,REJECT
 
       - GEOSITE,category-ai-!cn,AI
