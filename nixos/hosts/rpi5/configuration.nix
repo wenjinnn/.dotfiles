@@ -68,9 +68,11 @@ in
     hostPlatform = lib.mkForce {
       system = "aarch64-linux";
       # GHC's external interpreter executes target AArch64 binaries through
-      # QEMU during cross compilation. Expose the full CPU feature set so
-      # Template Haskell does not terminate with SIGILL under the default CPU.
-      emulator = buildPackages: "${buildPackages.qemu-user}/bin/qemu-aarch64 -cpu max";
+      # QEMU during cross compilation. Match the Raspberry Pi 5 CPU instead
+      # of QEMU's feature-maximal model, which can SIGILL in GHCi/iserv.
+      emulator = pkgs: "${pkgs.buildPackages.writeShellScript "qemu-aarch64-rpi5" ''
+        exec ${pkgs.buildPackages.qemu-user}/bin/qemu-aarch64 -cpu cortex-a76 "$@"
+      ''}";
     };
     # You can add overlays here
     overlays = lib.mkAfter [
@@ -86,6 +88,18 @@ in
           # Kubernetes guesses aarch64-linux-gnu-gcc, but Nix uses the full
           # target triple for the cross compiler.
           env.KUBE_LINUX_ARM64_CC = "${final.stdenv.cc.targetPrefix}gcc";
+          buildPhase = ''
+            runHook preBuild
+            substituteInPlace "hack/update-generated-docs.sh" \
+              --replace "make" "make SHELL=${final.runtimeShell}"
+            patchShebangs ./hack ./cluster/addons
+            make cross \
+              "SHELL=${final.runtimeShell}" \
+              "WHAT=$WHAT" \
+              "KUBE_BUILD_PLATFORMS=${final.stdenv.hostPlatform.go.GOOS}/${final.stdenv.hostPlatform.go.GOARCH}"
+            ./hack/update-generated-docs.sh
+            runHook postBuild
+          '';
           postPatch = (old.postPatch or "") + ''
             patchShebangs third_party/gimme/gimme
           '';
@@ -108,7 +122,11 @@ in
           nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
             final.buildPackages.stdenv.cc
           ];
+          # The upstream ARM tuning flag is also inherited by HOSTCC and
+          # makes the x86_64 compiler reject -march=armv8-a+crypto.
+          env.NIX_CFLAGS_COMPILE = "";
         });
+
         gdb = prev.gdb.overrideAttrs (old: {
           # The cross build disables GDB Python support, but its build still
           # invokes python3 for generated files.
@@ -116,11 +134,16 @@ in
             final.buildPackages.python3
           ];
         });
-        atuin = prev.atuin.overrideAttrs (_: {
+        atuin = prev.atuin.overrideAttrs (old: {
           # sqlx-macros is a host-side proc-macro. Its build scripts otherwise
           # leak target AArch64 SQLite/OpenSSL paths into the x86_64 linker.
           env.CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS =
             "-L native:${final.buildPackages.sqlite.out}/lib -L native:${final.buildPackages.openssl.out}/lib";
+          env.RUSTFLAGS = lib.concatStringsSep " " [
+            (old.env.RUSTFLAGS or "")
+            "-L native:${final.buildPackages.sqlite.out}/lib"
+            "-L native:${final.buildPackages.openssl.out}/lib"
+          ];
         });
         neovim-unwrapped = prev.neovim-unwrapped.override {
           # Neovim's LuaJIT code generator tries to load target-built nlua0
@@ -144,7 +167,24 @@ in
             nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
               final.buildPackages.buildPackages.pkg-config
             ];
+            # nix-util.pc refers to the target libblake3.pc file, which is
+            # not propagated through nix's cross splice.
+            buildInputs = (old.buildInputs or [ ]) ++ [ final.libblake3 ];
           });
+        });
+        talloc = prev.talloc.overrideAttrs (old: {
+          # Waf inherits the user's colour setting as the invalid value
+          # "pu" in this cross build; force its supported non-colour mode.
+          env.WAF_COLOR = "no";
+          wafConfigureFlags = (old.wafConfigureFlags or [ ]) ++ [ "--color=no" ];
+        });
+        tdb = prev.tdb.overrideAttrs (old: {
+          env.WAF_COLOR = "no";
+          wafConfigureFlags = (old.wafConfigureFlags or [ ]) ++ [ "--color=no" ];
+        });
+        tevent = prev.tevent.overrideAttrs (old: {
+          env.WAF_COLOR = "no";
+          wafConfigureFlags = (old.wafConfigureFlags or [ ]) ++ [ "--color=no" ];
         });
         crun = prev.crun.overrideAttrs (old: {
           # crun's configure/tests invoke unprefixed host tools while the
@@ -162,6 +202,25 @@ in
           });
         };
         php84Extensions = prev.php84Extensions // {
+          opcache = prev.php84Extensions.opcache.overrideAttrs (old: {
+            # The JIT generator builds minilua for the build machine, but PHP's
+            # cross configure leaves that compiler as the literal command
+            # "none". Supply the native compiler and repair generated Makefile
+            # assignments before the extension build starts.
+            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+              final.buildPackages.stdenv.cc
+            ];
+            env.CC_FOR_BUILD = "${final.buildPackages.stdenv.cc}/bin/cc";
+            env.BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
+            env.PHP_BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
+            postConfigure = (old.postConfigure or "") + ''
+              if [ -f Makefile ]; then
+                sed -i -E \
+                  's|^((CC|BUILD_CC)[[:space:]]*=[[:space:]]*)none$|\1${final.buildPackages.stdenv.cc}/bin/cc|' \
+                  Makefile
+              fi
+            '';
+          });
           smbclient = prev.php84Extensions.smbclient.overrideAttrs (old: {
             nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
               final.buildPackages.buildPackages.pkg-config
@@ -173,7 +232,7 @@ in
           # the default dependency only exposes its runtime output in this
           # cross build.
           buildInputs = (old.buildInputs or [ ]) ++ [
-            final.qt6.qttools.dev
+            final.qt6.qttools.dev.outPath
           ];
         });
         home-assistant = prev.home-assistant.override {
@@ -319,6 +378,27 @@ in
       allowUnfree = true;
     };
   };
+
+  # The Raspberry Pi module supplies its kernel package from the
+  # nixos-raspberrypi flake, so customize that package set explicitly rather
+  # than trying to replace nixpkgs' unrelated linuxPackages_rpi5 attribute.
+  boot.kernelPackages =
+    let
+      rpiKernelPackages = inputs.nixos-raspberrypi.packages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_rpi5;
+    in
+    lib.mkForce (
+      rpiKernelPackages.extend (_self: super: {
+        kernel = super.kernel.overrideAttrs (old: {
+          # resolve_btfids is a host-side kernel tool; disable BTF generation
+          # because this cross build otherwise feeds target ARM flags to it.
+          postConfigure = (old.postConfigure or "") + ''
+            "$buildRoot/scripts/config" --file "$buildRoot/.config" --disable DEBUG_INFO_BTF
+            "$buildRoot/scripts/config" --file "$buildRoot/.config" --disable DEBUG_INFO_BTF_MODULES
+          '';
+        });
+      })
+    );
+
   time.timeZone = "Asia/Shanghai";
 
   # Headscale advertises the Tailscale service names, but the host itself
