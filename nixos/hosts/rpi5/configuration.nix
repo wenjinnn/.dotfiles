@@ -65,17 +65,109 @@ in
 
   nixpkgs = {
     buildPlatform = "x86_64-linux";
-    hostPlatform = "aarch64-linux";
+    hostPlatform = lib.mkForce {
+      system = "aarch64-linux";
+      # GHC's external interpreter executes target AArch64 binaries through
+      # QEMU during cross compilation. Expose the full CPU feature set so
+      # Template Haskell does not terminate with SIGILL under the default CPU.
+      emulator = buildPackages: "${buildPackages.qemu-user}/bin/qemu-aarch64 -cpu max";
+    };
     # You can add overlays here
     overlays = lib.mkAfter [
       outputs.overlays.additions
       outputs.overlays.modifications
       (final: prev: {
-        kubernetes = prev.kubernetes.overrideAttrs (_: {
+        kubernetes = prev.kubernetes.overrideAttrs (old: {
           # Kubernetes does not infer the Nix cross-compilation platform.
           env.KUBE_BUILD_PLATFORMS =
             "${final.stdenv.hostPlatform.go.GOOS}/${final.stdenv.hostPlatform.go.GOARCH}";
+          # Prevent gimme from downloading a host Go toolchain.
+          env.GOTOOLCHAIN = "local";
+          # Kubernetes guesses aarch64-linux-gnu-gcc, but Nix uses the full
+          # target triple for the cross compiler.
+          env.KUBE_LINUX_ARM64_CC = "${final.stdenv.cc.targetPrefix}gcc";
+          postPatch = (old.postPatch or "") + ''
+            patchShebangs third_party/gimme/gimme
+          '';
         });
+        crudini = prev.crudini.overridePythonAttrs (old: {
+          # The default Python wrapper leaks the x86_64 build Python into the
+          # AArch64 output, which is rejected by Nix's reference scanner.
+          dontWrapPythonPrograms = true;
+          postPatch = ''
+            patchShebangs crudini-help tests/test.sh
+            sed -i '1c#!${final.python3Packages.python.interpreter}' crudini.py
+          '';
+          postInstall = (old.postInstall or "") + ''
+            sed -i '1c#!${final.python3Packages.python.interpreter}' $out/bin/crudini
+          '';
+        });
+        libkrunfw = prev.libkrunfw.overrideAttrs (old: {
+          # libkrunfw builds Linux host utilities while cross compiling its
+          # AArch64 guest payload, so it needs the build-platform compiler.
+          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+            final.buildPackages.stdenv.cc
+          ];
+        });
+        gdb = prev.gdb.overrideAttrs (old: {
+          # The cross build disables GDB Python support, but its build still
+          # invokes python3 for generated files.
+          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+            final.buildPackages.python3
+          ];
+        });
+        atuin = prev.atuin.overrideAttrs (_: {
+          # sqlx-macros is a host-side proc-macro. Its build scripts otherwise
+          # leak target AArch64 SQLite/OpenSSL paths into the x86_64 linker.
+          env.CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS =
+            "-L native:${final.buildPackages.sqlite.out}/lib -L native:${final.buildPackages.openssl.out}/lib";
+        });
+        neovim-unwrapped = prev.neovim-unwrapped.override {
+          # Neovim's LuaJIT code generator tries to load target-built nlua0
+          # during cross compilation. Lua 5.1 uses the portable codegen path.
+          luajit = final.lua5_1;
+        };
+        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+          (_pythonFinal: pythonPrev: {
+            gattlib = pythonPrev.gattlib.overridePythonAttrs (old: {
+              # Its PEP 517 backend invokes pkg-config during metadata
+              # generation; use the build-platform executable.
+              nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+                final.buildPackages.buildPackages.pkg-config
+              ];
+            });
+          })
+        ];
+        haskellPackages = prev.haskellPackages.extend (_haskellFinal: haskellPrev: {
+          hercules-ci-cnix-store = haskellPrev.hercules-ci-cnix-store.overrideAttrs (old: {
+            # The package invokes unprefixed pkg-config from a cross build.
+            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+              final.buildPackages.buildPackages.pkg-config
+            ];
+          });
+        });
+        crun = prev.crun.overrideAttrs (old: {
+          # crun's configure/tests invoke unprefixed host tools while the
+          # ordinary cross splice provides target-prefixed wrappers.
+          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+            final.buildPackages.buildPackages.pkg-config
+            final.buildPackages.buildPackages.python3
+          ];
+        });
+        phpExtensions = prev.phpExtensions // {
+          smbclient = prev.phpExtensions.smbclient.overrideAttrs (old: {
+            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+              final.buildPackages.buildPackages.pkg-config
+            ];
+          });
+        };
+        php84Extensions = prev.php84Extensions // {
+          smbclient = prev.php84Extensions.smbclient.overrideAttrs (old: {
+            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+              final.buildPackages.buildPackages.pkg-config
+            ];
+          });
+        };
         home-assistant = prev.home-assistant.override {
           packageOverrides = _pythonFinal: pythonPrev: {
             # ruff is a test-only dependency but is incorrectly checked as a
