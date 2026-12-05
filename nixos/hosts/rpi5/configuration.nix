@@ -534,7 +534,7 @@ in
       openWebServerPort = true;
       settings = {
         ExternalConnect.AcceptExternalConnections = 1;
-        WebServer.Enabled = 1;
+        AmuleApi.Enabled = 1;
         eMule.IncomingDir = "/home/wenjin/Videos/amule";
         eMule.TempDir = "/home/wenjin/Videos/amule/Temp";
       };
