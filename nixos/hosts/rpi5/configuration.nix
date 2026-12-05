@@ -168,6 +168,14 @@ in
             ];
           });
         };
+        qbittorrent = prev.qbittorrent.overrideAttrs (old: {
+          # Qt's LinguistTools CMake package is in the dev output of qttools;
+          # the default dependency only exposes its runtime output in this
+          # cross build.
+          buildInputs = (old.buildInputs or [ ]) ++ [
+            final.qt6.qttools.dev
+          ];
+        });
         home-assistant = prev.home-assistant.override {
           packageOverrides = _pythonFinal: pythonPrev: {
             # ruff is a test-only dependency but is incorrectly checked as a
