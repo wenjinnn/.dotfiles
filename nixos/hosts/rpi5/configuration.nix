@@ -145,11 +145,6 @@ in
             "-L native:${final.buildPackages.openssl.out}/lib"
           ];
         });
-        neovim-unwrapped = prev.neovim-unwrapped.override {
-          # Neovim's LuaJIT code generator tries to load target-built nlua0
-          # during cross compilation. Lua 5.1 uses the portable codegen path.
-          luajit = final.lua5_1;
-        };
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
           (_pythonFinal: pythonPrev: {
             gattlib = pythonPrev.gattlib.overridePythonAttrs (old: {
@@ -410,7 +405,6 @@ in
     home-manager
     tmux
     gnumake
-    neovim
     git
   ];
   zramSwap = {
