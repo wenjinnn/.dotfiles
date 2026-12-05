@@ -86,8 +86,20 @@ in
           # Prevent gimme from downloading a host Go toolchain.
           env.GOTOOLCHAIN = "local";
           # Kubernetes guesses aarch64-linux-gnu-gcc, but Nix uses the full
-          # target triple for the cross compiler.
-          env.KUBE_LINUX_ARM64_CC = "${final.stdenv.cc.targetPrefix}gcc";
+          # target triple for the cross compiler. Strip Go's host-only -m64
+          # flag before invoking the target compiler.
+          env.KUBE_LINUX_ARM64_CC = "${final.buildPackages.writeShellScript "kube-aarch64-gcc" ''
+            args=()
+            for arg in "$@"; do
+              case "$arg" in
+                -m64|-m32) ;;
+                *) args+=("$arg") ;;
+              esac
+            done
+            exec ${final.stdenv.cc}/bin/${final.stdenv.cc.targetPrefix}gcc "''${args[@]}"
+          ''}";
+          env.NIX_CFLAGS_COMPILE = "";
+          env.NIX_CFLAGS_LINK = "";
           buildPhase = ''
             runHook preBuild
             substituteInPlace "hack/update-generated-docs.sh" \
@@ -139,11 +151,6 @@ in
           # leak target AArch64 SQLite/OpenSSL paths into the x86_64 linker.
           env.CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS =
             "-L native:${final.buildPackages.sqlite.out}/lib -L native:${final.buildPackages.openssl.out}/lib";
-          env.RUSTFLAGS = lib.concatStringsSep " " [
-            (old.env.RUSTFLAGS or "")
-            "-L native:${final.buildPackages.sqlite.out}/lib"
-            "-L native:${final.buildPackages.openssl.out}/lib"
-          ];
         });
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
           (_pythonFinal: pythonPrev: {
@@ -204,6 +211,9 @@ in
             # assignments before the extension build starts.
             nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
               final.buildPackages.stdenv.cc
+            ];
+            configureFlags = (old.configureFlags or [ ]) ++ [
+              "BUILD_CC=${final.buildPackages.stdenv.cc}/bin/cc"
             ];
             env.CC_FOR_BUILD = "${final.buildPackages.stdenv.cc}/bin/cc";
             env.BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
@@ -387,8 +397,15 @@ in
           # resolve_btfids is a host-side kernel tool; disable BTF generation
           # because this cross build otherwise feeds target ARM flags to it.
           postConfigure = (old.postConfigure or "") + ''
-            "$buildRoot/scripts/config" --file "$buildRoot/.config" --disable DEBUG_INFO_BTF
-            "$buildRoot/scripts/config" --file "$buildRoot/.config" --disable DEBUG_INFO_BTF_MODULES
+            for option in DEBUG_INFO_BTF DEBUG_INFO_BTF_MODULES; do
+              sed -i -E \
+                "s|^CONFIG_$option=.*$|# CONFIG_$option is not set|" \
+                "$buildRoot/.config"
+              if ! grep -q "^# CONFIG_$option is not set$" "$buildRoot/.config"; then
+                printf '# CONFIG_%s is not set\n' "$option" >> "$buildRoot/.config"
+              fi
+            done
+            make -C "$buildRoot" olddefconfig
           '';
         });
       })
