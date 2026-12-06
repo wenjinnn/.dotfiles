@@ -68,10 +68,10 @@ in
     hostPlatform = lib.mkForce {
       system = "aarch64-linux";
       # GHC's external interpreter executes target AArch64 binaries through
-      # QEMU during cross compilation. Match the Raspberry Pi 5 CPU instead
-      # of QEMU's feature-maximal model, which can SIGILL in GHCi/iserv.
-      emulator = pkgs: "${pkgs.buildPackages.writeShellScript "qemu-aarch64-rpi5" ''
-        exec ${pkgs.buildPackages.qemu-user}/bin/qemu-aarch64 -cpu cortex-a76 "$@"
+      # QEMU during cross compilation. Use the feature-complete model so
+      # GHC's external interpreter can execute all generated AArch64 code.
+      emulator = pkgs: "${pkgs.buildPackages.writeShellScript "qemu-aarch64-max" ''
+        exec ${pkgs.buildPackages.qemu-user}/bin/qemu-aarch64 -cpu max "$@"
       ''}";
     };
     # You can add overlays here
@@ -96,6 +96,7 @@ in
                 *) args+=("$arg") ;;
               esac
             done
+            unset NIX_CFLAGS_COMPILE NIX_CFLAGS_LINK NIX_LDFLAGS
             exec ${final.stdenv.cc}/bin/${final.stdenv.cc.targetPrefix}gcc "''${args[@]}"
           ''}";
           env.NIX_CFLAGS_COMPILE = "";
@@ -116,6 +117,23 @@ in
             patchShebangs third_party/gimme/gimme
           '';
         });
+        kubectl = prev.kubectl.overrideAttrs (old: {
+          # kubectl only needs the two client binaries. `make cross` also
+          # builds Kubernetes servers/tests and pulls in runtime/cgo, where
+          # upstream injects host-only -m64 flags into the ARM compiler.
+          buildPhase = ''
+            runHook preBuild
+            substituteInPlace "hack/update-generated-docs.sh" \
+              --replace "make" "make SHELL=${final.runtimeShell}"
+            patchShebangs ./hack ./cluster/addons
+            make all \
+              "SHELL=${final.runtimeShell}" \
+              "WHAT=cmd/kubectl cmd/kubectl-convert" \
+              "KUBE_BUILD_PLATFORMS=${final.stdenv.hostPlatform.go.GOOS}/${final.stdenv.hostPlatform.go.GOARCH}"
+            ./hack/update-generated-docs.sh
+            runHook postBuild
+          '';
+        });
         crudini = prev.crudini.overridePythonAttrs (old: {
           # The default Python wrapper leaks the x86_64 build Python into the
           # AArch64 output, which is rejected by Nix's reference scanner.
@@ -130,9 +148,12 @@ in
         });
         libkrunfw = prev.libkrunfw.overrideAttrs (old: {
           # libkrunfw builds Linux host utilities while cross compiling its
-          # AArch64 guest payload, so it needs the build-platform compiler.
+          # AArch64 guest payload, so it needs the build-platform compiler and
+          # the native libelf used by tools/objtool.
           nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
             final.buildPackages.stdenv.cc
+            final.buildPackages.elfutils.dev
+            final.buildPackages.elfutils.out
           ];
           # The upstream ARM tuning flag is also inherited by HOSTCC and
           # makes the x86_64 compiler reject -march=armv8-a+crypto.
@@ -169,9 +190,12 @@ in
             nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
               final.buildPackages.buildPackages.pkg-config
             ];
-            # nix-util.pc refers to the target libblake3.pc file, which is
-            # not propagated through nix's cross splice.
-            buildInputs = (old.buildInputs or [ ]) ++ [ final.libblake3 ];
+            # nix-util.pc refers to target crypto libraries which are not
+            # propagated through nix's cross splice.
+            buildInputs = (old.buildInputs or [ ]) ++ [
+              final.libblake3
+              final.libsodium
+            ];
           });
         });
         talloc = prev.talloc.overrideAttrs (old: {
@@ -196,6 +220,68 @@ in
             final.buildPackages.buildPackages.python3
           ];
         });
+        php84 = prev.php84.unwrapped.buildEnv {
+          extensions = ({ all, ... }: with all; [
+            bcmath
+            calendar
+            curl
+            ctype
+            dom
+            exif
+            fileinfo
+            filter
+            ftp
+            gd
+            gettext
+            gmp
+            iconv
+            intl
+            ldap
+            mbstring
+            mysqli
+            mysqlnd
+            openssl
+            pcntl
+            pdo
+            pdo_mysql
+            pdo_odbc
+            pdo_pgsql
+            pgsql
+            posix
+            readline
+            session
+            simplexml
+            sockets
+            soap
+            sodium
+            sysvsem
+            sqlite3
+            tokenizer
+            xmlreader
+            xmlwriter
+            zip
+            zlib
+            (opcache.overrideAttrs (old: {
+              nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+                final.buildPackages.stdenv.cc
+              ];
+              configureFlags = (old.configureFlags or [ ]) ++ [
+                "BUILD_CC=${final.buildPackages.stdenv.cc}/bin/cc"
+                "--disable-opcache-jit"
+              ];
+              env.CC_FOR_BUILD = "${final.buildPackages.stdenv.cc}/bin/cc";
+              env.BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
+              env.PHP_BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
+              postConfigure = (old.postConfigure or "") + ''
+                if [ -f Makefile ]; then
+                  sed -i -E \
+                    's|^((CC|BUILD_CC)[[:space:]]*=[[:space:]]*)none$|\1${final.buildPackages.stdenv.cc}/bin/cc|' \
+                    Makefile
+                fi
+              '';
+            }))
+          ]);
+        };
         phpExtensions = prev.phpExtensions // {
           smbclient = prev.phpExtensions.smbclient.overrideAttrs (old: {
             nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
@@ -214,6 +300,9 @@ in
             ];
             configureFlags = (old.configureFlags or [ ]) ++ [
               "BUILD_CC=${final.buildPackages.stdenv.cc}/bin/cc"
+              # JIT's minilua is a native build helper; PHP's cross configure
+              # otherwise hardcodes BUILD_CC=none. Opcache itself remains on.
+              "--disable-opcache-jit"
             ];
             env.CC_FOR_BUILD = "${final.buildPackages.stdenv.cc}/bin/cc";
             env.BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
@@ -237,6 +326,7 @@ in
           # the default dependency only exposes its runtime output in this
           # cross build.
           buildInputs = (old.buildInputs or [ ]) ++ [
+            final.qt6.qttools.outPath
             final.qt6.qttools.dev.outPath
           ];
         });
