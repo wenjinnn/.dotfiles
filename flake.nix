@@ -71,10 +71,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # follow `main` branch of this repository, considered being stable
-    nixos-raspberrypi = {
-      url = "github:nvmd/nixos-raspberrypi/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
     nixos-hardware.url = "github:nixos/nixos-hardware";
     nix-on-droid.url = "github:nix-community/nix-on-droid/release-23.11";
 
@@ -201,17 +198,6 @@
               ;
           };
           modules = [
-            home-manager.nixosModules.home-manager
-            {
-              home-manager = {
-                useUserPackages = true;
-                extraSpecialArgs = {
-                  inherit inputs outputs me;
-                  hostName = "rpi5";
-                };
-                users.${me.username}.imports = [ ./home-manager/hosts/rpi5.nix ];
-              };
-            }
             {
               imports = with nixos-raspberrypi.nixosModules; [
                 raspberry-pi-5.base

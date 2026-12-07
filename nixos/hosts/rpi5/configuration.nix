@@ -10,6 +10,15 @@
   ...
 }:
 let
+  nativeAarch64Pkgs = import pkgs.path {
+    system = "aarch64-linux";
+    config = pkgs.config;
+  };
+  forceRpiBuilder =
+    package:
+    package.overrideAttrs (old: {
+      requiredSystemFeatures = lib.unique ((old.requiredSystemFeatures or [ ]) ++ [ "gccarch-armv8-a" ]);
+    });
   syncthingBaseSettings = builtins.fromJSON (
     builtins.readFile ../../../home-manager/syncthing-settings.json
   );
@@ -53,7 +62,7 @@ in
     firewall
     tailscale
     cachix
-    podman
+    docker
     reef-roll-filter-ble-gateway
     ../../users.nix
     ./disko-usb-btrfs.nix
@@ -70,275 +79,38 @@ in
       # GHC's external interpreter executes target AArch64 binaries through
       # QEMU during cross compilation. Use the feature-complete model so
       # GHC's external interpreter can execute all generated AArch64 code.
-      emulator = pkgs: "${pkgs.buildPackages.writeShellScript "qemu-aarch64-max" ''
-        exec ${pkgs.buildPackages.qemu-user}/bin/qemu-aarch64 -cpu max "$@"
-      ''}";
+      emulator =
+        pkgs:
+        "${pkgs.buildPackages.writeShellScript "qemu-aarch64-max" ''
+          exec ${pkgs.buildPackages.qemu-user}/bin/qemu-aarch64 -cpu max "$@"
+        ''}";
     };
     # You can add overlays here
     overlays = lib.mkAfter [
       outputs.overlays.additions
       outputs.overlays.modifications
       (final: prev: {
-        kubernetes = prev.kubernetes.overrideAttrs (old: {
-          # Kubernetes does not infer the Nix cross-compilation platform.
-          env.KUBE_BUILD_PLATFORMS =
-            "${final.stdenv.hostPlatform.go.GOOS}/${final.stdenv.hostPlatform.go.GOARCH}";
-          # Prevent gimme from downloading a host Go toolchain.
-          env.GOTOOLCHAIN = "local";
-          # Kubernetes guesses aarch64-linux-gnu-gcc, but Nix uses the full
-          # target triple for the cross compiler. Strip Go's host-only -m64
-          # flag before invoking the target compiler.
-          env.KUBE_LINUX_ARM64_CC = "${final.buildPackages.writeShellScript "kube-aarch64-gcc" ''
-            args=()
-            for arg in "$@"; do
-              case "$arg" in
-                -m64|-m32) ;;
-                *) args+=("$arg") ;;
-              esac
-            done
-            unset NIX_CFLAGS_COMPILE NIX_CFLAGS_LINK NIX_LDFLAGS
-            exec ${final.stdenv.cc}/bin/${final.stdenv.cc.targetPrefix}gcc "''${args[@]}"
-          ''}";
-          env.NIX_CFLAGS_COMPILE = "";
-          env.NIX_CFLAGS_LINK = "";
-          buildPhase = ''
-            runHook preBuild
-            substituteInPlace "hack/update-generated-docs.sh" \
-              --replace "make" "make SHELL=${final.runtimeShell}"
-            patchShebangs ./hack ./cluster/addons
-            make cross \
-              "SHELL=${final.runtimeShell}" \
-              "WHAT=$WHAT" \
-              "KUBE_BUILD_PLATFORMS=${final.stdenv.hostPlatform.go.GOOS}/${final.stdenv.hostPlatform.go.GOARCH}"
-            ./hack/update-generated-docs.sh
-            runHook postBuild
-          '';
-          postPatch = (old.postPatch or "") + ''
-            patchShebangs third_party/gimme/gimme
-          '';
-        });
-        kubectl = prev.kubectl.overrideAttrs (old: {
-          # kubectl only needs the two client binaries. `make cross` also
-          # builds Kubernetes servers/tests and pulls in runtime/cgo, where
-          # upstream injects host-only -m64 flags into the ARM compiler.
-          buildPhase = ''
-            runHook preBuild
-            substituteInPlace "hack/update-generated-docs.sh" \
-              --replace "make" "make SHELL=${final.runtimeShell}"
-            patchShebangs ./hack ./cluster/addons
-            make all \
-              "SHELL=${final.runtimeShell}" \
-              "WHAT=cmd/kubectl cmd/kubectl-convert" \
-              "KUBE_BUILD_PLATFORMS=${final.stdenv.hostPlatform.go.GOOS}/${final.stdenv.hostPlatform.go.GOARCH}"
-            ./hack/update-generated-docs.sh
-            runHook postBuild
-          '';
-        });
-        crudini = prev.crudini.overridePythonAttrs (old: {
-          # The default Python wrapper leaks the x86_64 build Python into the
-          # AArch64 output, which is rejected by Nix's reference scanner.
-          dontWrapPythonPrograms = true;
-          postPatch = ''
-            patchShebangs crudini-help tests/test.sh
-            sed -i '1c#!${final.python3Packages.python.interpreter}' crudini.py
-          '';
-          postInstall = (old.postInstall or "") + ''
-            sed -i '1c#!${final.python3Packages.python.interpreter}' $out/bin/crudini
-          '';
-        });
-        libkrunfw = prev.libkrunfw.overrideAttrs (old: {
-          # libkrunfw builds Linux host utilities while cross compiling its
-          # AArch64 guest payload, so it needs the build-platform compiler and
-          # the native libelf used by tools/objtool.
-          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-            final.buildPackages.stdenv.cc
-            final.buildPackages.elfutils.dev
-            final.buildPackages.elfutils.out
-          ];
-          # The upstream ARM tuning flag is also inherited by HOSTCC and
-          # makes the x86_64 compiler reject -march=armv8-a+crypto.
-          env.NIX_CFLAGS_COMPILE = "";
-        });
-
-        gdb = prev.gdb.overrideAttrs (old: {
-          # The cross build disables GDB Python support, but its build still
-          # invokes python3 for generated files.
-          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-            final.buildPackages.python3
-          ];
-        });
-        atuin = prev.atuin.overrideAttrs (old: {
-          # sqlx-macros is a host-side proc-macro. Its build scripts otherwise
-          # leak target AArch64 SQLite/OpenSSL paths into the x86_64 linker.
-          env.CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS =
-            "-L native:${final.buildPackages.sqlite.out}/lib -L native:${final.buildPackages.openssl.out}/lib";
-        });
-        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-          (_pythonFinal: pythonPrev: {
-            gattlib = pythonPrev.gattlib.overridePythonAttrs (old: {
-              # Its PEP 517 backend invokes pkg-config during metadata
-              # generation; use the build-platform executable.
-              nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-                final.buildPackages.buildPackages.pkg-config
-              ];
-            });
-          })
-        ];
-        haskellPackages = prev.haskellPackages.extend (_haskellFinal: haskellPrev: {
-          hercules-ci-cnix-store = haskellPrev.hercules-ci-cnix-store.overrideAttrs (old: {
-            # The package invokes unprefixed pkg-config from a cross build.
-            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-              final.buildPackages.buildPackages.pkg-config
-            ];
-            # nix-util.pc refers to target crypto libraries which are not
-            # propagated through nix's cross splice.
-            buildInputs = (old.buildInputs or [ ]) ++ [
-              final.libblake3
-              final.libsodium
-            ];
-          });
-        });
-        talloc = prev.talloc.overrideAttrs (old: {
-          # Waf inherits the user's colour setting as the invalid value
-          # "pu" in this cross build; force its supported non-colour mode.
-          env.WAF_COLOR = "no";
-          wafConfigureFlags = (old.wafConfigureFlags or [ ]) ++ [ "--color=no" ];
-        });
-        tdb = prev.tdb.overrideAttrs (old: {
-          env.WAF_COLOR = "no";
-          wafConfigureFlags = (old.wafConfigureFlags or [ ]) ++ [ "--color=no" ];
-        });
-        tevent = prev.tevent.overrideAttrs (old: {
-          env.WAF_COLOR = "no";
-          wafConfigureFlags = (old.wafConfigureFlags or [ ]) ++ [ "--color=no" ];
-        });
-        crun = prev.crun.overrideAttrs (old: {
-          # crun's configure/tests invoke unprefixed host tools while the
-          # ordinary cross splice provides target-prefixed wrappers.
-          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-            final.buildPackages.buildPackages.pkg-config
-            final.buildPackages.buildPackages.python3
-          ];
-        });
-        php84 = prev.php84.unwrapped.buildEnv {
-          extensions = ({ all, ... }: with all; [
-            bcmath
-            calendar
-            curl
-            ctype
-            dom
-            exif
-            fileinfo
-            filter
-            ftp
-            gd
-            gettext
-            gmp
-            iconv
-            intl
-            ldap
-            mbstring
-            mysqli
-            mysqlnd
-            openssl
-            pcntl
-            pdo
-            pdo_mysql
-            pdo_odbc
-            pdo_pgsql
-            pgsql
-            posix
-            readline
-            session
-            simplexml
-            sockets
-            soap
-            sodium
-            sysvsem
-            sqlite3
-            tokenizer
-            xmlreader
-            xmlwriter
-            zip
-            zlib
-            (opcache.overrideAttrs (old: {
-              nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-                final.buildPackages.stdenv.cc
-              ];
-              configureFlags = (old.configureFlags or [ ]) ++ [
-                "BUILD_CC=${final.buildPackages.stdenv.cc}/bin/cc"
-                "--disable-opcache-jit"
-              ];
-              env.CC_FOR_BUILD = "${final.buildPackages.stdenv.cc}/bin/cc";
-              env.BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
-              env.PHP_BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
-              postConfigure = (old.postConfigure or "") + ''
-                if [ -f Makefile ]; then
-                  sed -i -E \
-                    's|^((CC|BUILD_CC)[[:space:]]*=[[:space:]]*)none$|\1${final.buildPackages.stdenv.cc}/bin/cc|' \
-                    Makefile
-                fi
-              '';
-            }))
-          ]);
+        # OpenBLAS 0.3.33 omits kernel files for its default dynamic targets.
+        openblas = prev.openblas.override {
+          dynamicArch = false;
+          target =
+            if prev.stdenv.hostPlatform.isAarch64 then
+              "ARMV8"
+            else if prev.stdenv.hostPlatform.system == "x86_64-linux" then
+              "PRESCOTT"
+            else
+              null;
         };
-        phpExtensions = prev.phpExtensions // {
-          smbclient = prev.phpExtensions.smbclient.overrideAttrs (old: {
-            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-              final.buildPackages.buildPackages.pkg-config
-            ];
-          });
-        };
-        php84Extensions = prev.php84Extensions // {
-          opcache = prev.php84Extensions.opcache.overrideAttrs (old: {
-            # The JIT generator builds minilua for the build machine, but PHP's
-            # cross configure leaves that compiler as the literal command
-            # "none". Supply the native compiler and repair generated Makefile
-            # assignments before the extension build starts.
-            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-              final.buildPackages.stdenv.cc
-            ];
-            configureFlags = (old.configureFlags or [ ]) ++ [
-              "BUILD_CC=${final.buildPackages.stdenv.cc}/bin/cc"
-              # JIT's minilua is a native build helper; PHP's cross configure
-              # otherwise hardcodes BUILD_CC=none. Opcache itself remains on.
-              "--disable-opcache-jit"
-            ];
-            env.CC_FOR_BUILD = "${final.buildPackages.stdenv.cc}/bin/cc";
-            env.BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
-            env.PHP_BUILD_CC = "${final.buildPackages.stdenv.cc}/bin/cc";
-            postConfigure = (old.postConfigure or "") + ''
-              if [ -f Makefile ]; then
-                sed -i -E \
-                  's|^((CC|BUILD_CC)[[:space:]]*=[[:space:]]*)none$|\1${final.buildPackages.stdenv.cc}/bin/cc|' \
-                  Makefile
-              fi
-            '';
-          });
-          smbclient = prev.php84Extensions.smbclient.overrideAttrs (old: {
-            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-              final.buildPackages.buildPackages.pkg-config
-            ];
-          });
-        };
-        qbittorrent = prev.qbittorrent.overrideAttrs (old: {
-          # Qt's LinguistTools CMake package is in the dev output of qttools;
-          # the default dependency only exposes its runtime output in this
-          # cross build.
-          buildInputs = (old.buildInputs or [ ]) ++ [
-            final.qt6.qttools.outPath
-            final.qt6.qttools.dev.outPath
-          ];
-        });
-        home-assistant = prev.home-assistant.override {
-          packageOverrides = _pythonFinal: pythonPrev: {
-            # ruff is a test-only dependency but is incorrectly checked as a
-            # runtime dependency by this cross-built wheel.
-            hassfest = pythonPrev.hassfest.overridePythonAttrs (_: {
-              dontCheckRuntimeDeps = true;
-            });
-          };
-        };
+        kubernetes = forceRpiBuilder nativeAarch64Pkgs.kubernetes;
+        kubectl = forceRpiBuilder nativeAarch64Pkgs.kubectl;
+        crudini = forceRpiBuilder nativeAarch64Pkgs.crudini;
+        libkrunfw = forceRpiBuilder nativeAarch64Pkgs.libkrunfw;
+        gdb = forceRpiBuilder nativeAarch64Pkgs.gdb;
+        atuin = forceRpiBuilder nativeAarch64Pkgs.atuin;
+        rootlesskit = forceRpiBuilder nativeAarch64Pkgs.rootlesskit;
+        docker-compose = forceRpiBuilder nativeAarch64Pkgs.docker-compose;
+        crun = forceRpiBuilder nativeAarch64Pkgs.crun;
+        qbittorrent = forceRpiBuilder nativeAarch64Pkgs.qbittorrent;
       })
       # (final: prev: {
       #   nix = prev.nix.overrideAttrs (_: {
@@ -474,32 +246,10 @@ in
     };
   };
 
-  # The Raspberry Pi module supplies its kernel package from the
-  # nixos-raspberrypi flake, so customize that package set explicitly rather
-  # than trying to replace nixpkgs' unrelated linuxPackages_rpi5 attribute.
-  boot.kernelPackages =
-    let
-      rpiKernelPackages = inputs.nixos-raspberrypi.packages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_rpi5;
-    in
-    lib.mkForce (
-      rpiKernelPackages.extend (_self: super: {
-        kernel = super.kernel.overrideAttrs (old: {
-          # resolve_btfids is a host-side kernel tool; disable BTF generation
-          # because this cross build otherwise feeds target ARM flags to it.
-          postConfigure = (old.postConfigure or "") + ''
-            for option in DEBUG_INFO_BTF DEBUG_INFO_BTF_MODULES; do
-              sed -i -E \
-                "s|^CONFIG_$option=.*$|# CONFIG_$option is not set|" \
-                "$buildRoot/.config"
-              if ! grep -q "^# CONFIG_$option is not set$" "$buildRoot/.config"; then
-                printf '# CONFIG_%s is not set\n' "$option" >> "$buildRoot/.config"
-              fi
-            done
-            make -C "$buildRoot" olddefconfig
-          '';
-        });
-      })
-    );
+  # Use the Raspberry Pi kernel package provided by nixos-raspberrypi.
+  boot.kernelPackages = lib.mkForce (
+    inputs.nixos-raspberrypi.packages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_rpi5
+  );
 
   time.timeZone = "Asia/Shanghai";
 
@@ -508,12 +258,6 @@ in
   networking.hosts."100.64.0.1" = [ "nextcloud.ts.${me.domain}" ];
   networking.hosts."100.64.0.4" = [ "nixos" ];
 
-  environment.systemPackages = with pkgs; [
-    home-manager
-    tmux
-    gnumake
-    git
-  ];
   zramSwap = {
     enable = true;
     memoryPercent = 75;
@@ -644,6 +388,7 @@ in
       appstoreEnable = true;
       config = {
         dbtype = "pgsql";
+        adminpassFile = config.sops.secrets.NEXTCLOUD_ADMIN_PASS.path;
       };
       settings = {
         overwriteprotocol = "http";
@@ -662,6 +407,7 @@ in
     postgresql.enable = true;
     home-assistant = {
       enable = true;
+      openFirewall = true;
       customComponents = with pkgs.home-assistant-custom-components; [
         xiaomi_home
         xiaomi_gateway3
@@ -707,7 +453,7 @@ in
     };
     amule = {
       user = me.username;
-      enable = true;
+      enable = false;
       dataDir = "/home/wenjin/amule";
       ExternalConnectPasswordFile = config.sops.secrets.RPI5_AMULE_EC_PASSWORD.path;
       WebServerPasswordFile = config.sops.secrets.RPI5_AMULE_EC_PASSWORD.path;
@@ -838,6 +584,7 @@ in
   systemd.services.nix-daemon.serviceConfig.LimitNOFILE = lib.mkForce 524288;
   systemd.services.k3s.serviceConfig.LimitNOFILE = lib.mkForce 524288;
   programs = {
+    tmux.enable = true;
     gnupg.agent = {
       enable = true;
       enableSSHSupport = true;
