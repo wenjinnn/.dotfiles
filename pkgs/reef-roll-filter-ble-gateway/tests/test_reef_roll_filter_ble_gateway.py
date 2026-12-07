@@ -159,15 +159,6 @@ class ModePayloadTests(unittest.TestCase):
         notification = bytes.fromhex("5254000D0C3104000064000C0005010101")
         self.assertEqual(MODULE["notification_mode"](notification), "clean")
 
-    def test_gattlib_notification_strips_att_header(self):
-        notification = bytes.fromhex("1B0E005250000605F801040000")
-        self.assertEqual(
-            MODULE["notification_mode"](
-                MODULE["_normalize_gattlib_notification"](notification)
-            ),
-            "clean",
-        )
-
     def test_query_state_notification_uses_rp_prefix(self):
         notification = bytes.fromhex("5250000D0C3101000064000C0005010101")
         self.assertEqual(MODULE["notification_mode"](notification), "auto")
@@ -904,7 +895,6 @@ class EntrypointTests(unittest.TestCase):
                     """
                 )
             )
-            (stub_dir / "gattlib.py").write_text("\n")
             environment = dict(os.environ)
             environment["PYTHONPATH"] = str(stub_dir)
             completed = subprocess.run(
@@ -982,63 +972,6 @@ class RestoreDeviceTests(unittest.IsolatedAsyncioTestCase):
     def tearDown(self):
         self.globals["BleakClient"] = self.original_client
         self.globals["BleakScanner"] = self.original_scanner
-
-    def test_gattlib_worker_escalates_to_sigkill(self):
-        workers = []
-
-        class FakeQueue:
-            def cancel_join_thread(self):
-                pass
-
-            def close(self):
-                pass
-
-            def get(self, timeout):
-                raise AssertionError(f"unexpected queue read after {timeout}s")
-
-        class StubbornWorker:
-            def __init__(self, **_kwargs):
-                self.alive = True
-                self.terminated = False
-                self.killed = False
-                self.closed = False
-                workers.append(self)
-
-            def start(self):
-                pass
-
-            def join(self, _timeout=None):
-                pass
-
-            def is_alive(self):
-                return self.alive
-
-            def terminate(self):
-                self.terminated = True
-
-            def kill(self):
-                self.killed = True
-                self.alive = False
-
-            def close(self):
-                self.closed = True
-
-        class FakeContext:
-            Queue = staticmethod(lambda maxsize: FakeQueue())
-            Process = StubbornWorker
-
-        with self.assertRaises(MODULE["GattlibFailure"]):
-            self.globals["_isolated_gattlib_transaction"](
-                "AA:BB:CC:DD:EE:FF",
-                settings(),
-                ensure=True,
-                process_context=FakeContext(),
-            )
-
-        self.assertEqual(len(workers), 1)
-        self.assertTrue(workers[0].terminated)
-        self.assertTrue(workers[0].killed)
-        self.assertTrue(workers[0].closed)
 
     async def test_connection_keeps_scanner_running_for_stale_device(self):
         class ScannerAwareClient(FakeBleakClient):
@@ -1134,82 +1067,6 @@ class RestoreDeviceTests(unittest.IsolatedAsyncioTestCase):
             FakeBleakClient.last_instance.writes[0][1],
             MODULE["STATE_QUERY_PAYLOAD"],
         )
-
-    def test_gattlib_transaction_runs_in_an_isolated_process(self):
-        original_transaction = self.globals["_gattlib_transaction"]
-        parent_pid = os.getpid()
-
-        def transaction_in_child(_address, _settings, _ensure):
-            return os.getpid() != parent_pid
-
-        self.globals["_gattlib_transaction"] = transaction_in_child
-        try:
-            result = self.globals["_isolated_gattlib_transaction"](
-                "AA:BB:CC:DD:EE:FF",
-                settings(),
-                ensure=True,
-                process_context=self.globals["multiprocessing"].get_context("fork"),
-            )
-            self.assertTrue(result)
-        finally:
-            self.globals["_gattlib_transaction"] = original_transaction
-
-    def test_gattlib_requester_constructor_failure_is_fatal(self):
-        original_gattlib = self.globals["gattlib"]
-
-        class FailingRequester:
-            def __init__(self, _address, _auto_reconnect):
-                raise RuntimeError("gattlib requester construction failed")
-
-        self.globals["gattlib"] = types.SimpleNamespace(
-            GATTRequester=FailingRequester
-        )
-        try:
-            with self.assertRaises(MODULE["GattlibFailure"]):
-                MODULE["_gattlib_transaction"](
-                    "AA:BB:CC:DD:EE:FF", settings(), ensure=True
-                )
-        finally:
-            self.globals["gattlib"] = original_gattlib
-
-    def test_gattlib_requester_failure_is_fatal(self):
-        original_gattlib = self.globals["gattlib"]
-
-        class FailingRequester:
-            def __init__(self, _address, _auto_reconnect):
-                pass
-
-            def connect(self):
-                raise RuntimeError("Function not implemented")
-
-            def disconnect(self):
-                return None
-
-        self.globals["gattlib"] = types.SimpleNamespace(
-            GATTRequester=FailingRequester
-        )
-        try:
-            with self.assertRaises(MODULE["GattlibFailure"]):
-                MODULE["_gattlib_transaction"](
-                    "AA:BB:CC:DD:EE:FF", settings(), ensure=True
-                )
-        finally:
-            self.globals["gattlib"] = original_gattlib
-
-    async def test_gattlib_failure_is_not_swallowed(self):
-        original_transaction = self.globals["_with_device_client_once"]
-
-        async def fail_transaction(_device, _settings, ensure):
-            raise MODULE["GattlibFailure"]("gattlib connection timed out")
-
-        self.globals["_with_device_client_once"] = fail_transaction
-        try:
-            with self.assertRaises(MODULE["GattlibFailure"]):
-                await MODULE["ensure_device"](
-                    types.SimpleNamespace(address="AA:BB:CC:DD:EE:FF"), settings()
-                )
-        finally:
-            self.globals["_with_device_client_once"] = original_transaction
 
     async def test_ble_transaction_failure_returns_false_without_crashing_monitor(self):
         original_find_characteristic = self.globals["find_characteristic"]

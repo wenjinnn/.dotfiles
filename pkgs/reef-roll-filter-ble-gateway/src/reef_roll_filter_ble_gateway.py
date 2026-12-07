@@ -7,9 +7,7 @@ import argparse
 import asyncio
 import json
 import logging
-import multiprocessing
 import os
-import queue
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -17,11 +15,6 @@ from pathlib import Path
 from typing import Any
 
 from bleak import BleakClient, BleakScanner  # type: ignore[import-not-found]
-
-try:
-    import gattlib  # type: ignore[import-not-found]
-except ImportError:
-    gattlib = None
 
 LOG = logging.getLogger("reef-roll-filter-ble-gateway")
 PROCESS_START = time.monotonic()
@@ -313,10 +306,6 @@ class BleScannerFailure(RuntimeError):
     """BlueZ discovery could not be stopped after bounded retries."""
 
 
-class GattlibFailure(RuntimeError):
-    """A gattlib failure requires a process restart to release its worker."""
-
-
 @dataclass(frozen=True)
 class Settings:
     mode: str
@@ -559,220 +548,13 @@ async def _with_bleak_device_client_once(
         LOG.info("BLE connection scanner stopped")
 
 
-def _normalize_gattlib_notification(data: bytes | str) -> bytes:
-    raw = data.encode("latin1") if isinstance(data, str) else bytes(data)
-    if raw[:1] in (b"\x1b", b"\x1d") and len(raw) >= 3:
-        return raw[3:]
-    return raw
-
-
-def _gattlib_wait_for_notification(
-    notifications: queue.Queue[bytes],
-    mode: str | None,
-    timeout: float,
-    long_state: bool = False,
-) -> bytes | None:
-    deadline = time.monotonic() + timeout
-    while True:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            return None
-        try:
-            value = notifications.get(timeout=remaining)
-        except queue.Empty:
-            return None
-        LOG.info("FFE4 notify: %s", hex_bytes(value))
-        detected_mode = notification_mode(value)
-        if (
-            detected_mode is not None
-            and (mode is None or detected_mode == mode)
-            and (not long_state or is_long_state_notification(value, detected_mode))
-        ):
-            return value
-
-
-def _gattlib_transaction(address: str, settings: Settings, ensure: bool) -> bool:
-    if gattlib is None:
-        raise GattlibFailure("gattlib is not installed")
-
-    notifications: queue.Queue[bytes] = queue.Queue()
-
-    class Requester(gattlib.GATTRequester):
-        def on_notification(self, handle: int, data: bytes) -> None:
-            value = _normalize_gattlib_notification(data)
-            LOG.info("FFE4 gattlib notify handle=0x%04x: %s", handle, hex_bytes(value))
-            notifications.put(value)
-
-    requester: Any | None = None
-    operation_error: Exception | None = None
-    try:
-        requester = Requester(address, False)
-        requester.connect()
-        deadline = time.monotonic() + settings.connect_timeout
-        while not requester.is_connected() and time.monotonic() < deadline:
-            time.sleep(0.1)
-        if not requester.is_connected():
-            raise GattlibFailure("gattlib connection timed out")
-        characteristics = {
-            item["uuid"].lower(): item
-            for item in requester.discover_characteristics()
-        }
-        notify = characteristics[_full_uuid(NOTIFY_UUID)]
-        write = characteristics[_full_uuid(WRITE_UUID)]
-        descriptors = requester.discover_descriptors(
-            notify["handle"], write["handle"] - 1
-        )
-        cccd = next(
-            item
-            for item in descriptors
-            if item["uuid"].lower() == CCCD_UUID
-        )
-        requester.enable_notifications(cccd["handle"], True, False)
-        time.sleep(0.5)
-        LOG.info(
-            "FFE4 notifications enabled through CCCD 0x%04x",
-            cccd["handle"],
-        )
-
-        if ensure:
-            while True:
-                try:
-                    notifications.get_nowait()
-                except queue.Empty:
-                    break
-            requester.write_cmd(write["value_handle"], STATE_QUERY_PAYLOAD)
-            state = _gattlib_wait_for_notification(
-                notifications, None, settings.notify_timeout, long_state=True
-            )
-            if state is not None and notification_mode(state) == settings.mode:
-                LOG.info("device already uses %s mode", settings.mode)
-                return True
-            if state is None:
-                LOG.error("FFE4 did not report the current mode")
-                return False
-        else:
-            while True:
-                try:
-                    notifications.get_nowait()
-                except queue.Empty:
-                    break
-
-        payload = mode_payload(settings.mode)
-        LOG.info("writing %s mode to FFE9: %s", settings.mode, hex_bytes(payload))
-        requester.write_cmd(write["value_handle"], payload)
-        state = _gattlib_wait_for_notification(
-            notifications, settings.mode, settings.notify_timeout, long_state=True
-        )
-        if state is None:
-            LOG.error("FFE4 notification did not confirm %s mode", settings.mode)
-            return False
-        LOG.info("%s mode confirmed by FFE4 notification", settings.mode)
-        time.sleep(0.2)
-        return True
-    except GattlibFailure as error:
-        operation_error = error
-        raise
-    except Exception as error:
-        operation_error = error
-        raise GattlibFailure("gattlib transaction failed") from error
-    finally:
-        if requester is not None:
-            try:
-                requester.disconnect()
-            except Exception as error:
-                if operation_error is None:
-                    raise GattlibFailure("gattlib disconnect failed") from error
-                LOG.warning(
-                    "gattlib disconnect failed after transaction error: %s", error
-                )
-
-
-def _gattlib_worker(
-    result_queue: Any,
-    address: str,
-    settings: Settings,
-    ensure: bool,
-) -> None:
-    try:
-        result_queue.put(("result", _gattlib_transaction(address, settings, ensure)))
-    except GattlibFailure as error:
-        result_queue.put(("fatal", str(error)))
-    except BaseException as error:
-        result_queue.put(("error", f"{type(error).__name__}: {error}"))
-
-
-def _reap_gattlib_worker(worker: Any) -> None:
-    if worker.is_alive():
-        worker.terminate()
-        worker.join(2)
-    if worker.is_alive():
-        LOG.error("gattlib worker ignored SIGTERM; sending SIGKILL")
-        worker.kill()
-        worker.join(2)
-    if worker.is_alive():
-        raise GattlibFailure("gattlib worker could not be terminated")
-    worker.join()
-
-
-def _isolated_gattlib_transaction(
-    address: str,
-    settings: Settings,
-    ensure: bool,
-    process_context: Any | None = None,
-) -> bool:
-    context = process_context or multiprocessing.get_context("spawn")
-    result_queue = context.Queue(maxsize=1)
-    worker = context.Process(
-        target=_gattlib_worker,
-        args=(result_queue, address, settings, ensure),
-    )
-    worker.start()
-    timeout = settings.connect_timeout + (settings.notify_timeout * 2) + 10
-    try:
-        worker.join(timeout)
-        if worker.is_alive():
-            _reap_gattlib_worker(worker)
-            raise GattlibFailure("gattlib worker timed out")
-        try:
-            result = result_queue.get(timeout=1)
-        except queue.Empty as error:
-            raise GattlibFailure(
-                f"gattlib worker exited without a result (exit code {worker.exitcode})"
-            ) from error
-        kind, value = result
-        if kind == "result":
-            return bool(value)
-        raise GattlibFailure(f"gattlib worker failed: {value}")
-    finally:
-        try:
-            if worker.is_alive():
-                _reap_gattlib_worker(worker)
-            else:
-                worker.join()
-        finally:
-            result_queue.cancel_join_thread()
-            result_queue.close()
-            if not worker.is_alive():
-                worker.close()
-
-
 async def _with_device_client_once(device: Any, settings: Settings, ensure: bool) -> bool:
-    try:
-        return await _with_bleak_device_client_once(device, settings, ensure)
-    except RuntimeError as error:
-        if gattlib is None or "BLE characteristic not found" not in str(error):
-            raise
-        LOG.warning("Bleak exposed no GATT services; using gattlib fallback")
-        return await asyncio.to_thread(
-            _isolated_gattlib_transaction, str(device.address), settings, ensure
-        )
+    return await _with_bleak_device_client_once(device, settings, ensure)
 
 
 async def _with_device_client(device: Any, settings: Settings, ensure: bool) -> bool:
     try:
         return await _with_device_client_once(device, settings, ensure)
-    except GattlibFailure:
-        raise
     except Exception as error:
         LOG.warning("BLE transaction failed; will continue scanning: %s", error)
         return False
@@ -785,8 +567,6 @@ async def restore_device(device: Any, settings: Settings) -> bool:
 async def ensure_device(device: Any, settings: Settings) -> bool:
     try:
         return await _with_device_client_once(device, settings, ensure=True)
-    except GattlibFailure:
-        raise
     except Exception as error:
         LOG.warning(
             "BLE mode-check transaction failed; retrying next check: %s: %r",
