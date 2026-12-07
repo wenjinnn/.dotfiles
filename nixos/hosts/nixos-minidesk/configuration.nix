@@ -71,6 +71,25 @@ in
     ])
     ++ [ genshinAagl ];
 
+  # Send explicitly marked native ARM builds to the Pi; cross builds stay local.
+  nix = {
+    distributedBuilds = true;
+    buildMachines = [
+      {
+        hostName = "192.168.1.2";
+        system = "aarch64-linux";
+        protocol = "ssh-ng";
+        sshUser = "wenjin";
+        sshKey = "/home/wenjin/.ssh/id_ed25519";
+        maxJobs = 1;
+        speedFactor = 1;
+        supportedFeatures = [ "gccarch-armv8-a" ];
+        publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUF0cHNWMnpDNzBmV1JkdmFGcDhUVXRMNUx2TEN1eC9xbWZsMjRKUkVkRWogcm9vdEBuaXhvcy1pbnN0YWxsZXIK";
+      }
+    ];
+    settings.builders-use-substitutes = true;
+  };
+
   # Match the nixos host: use QEMU user-mode emulation to build AArch64 packages for RPi5.
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
