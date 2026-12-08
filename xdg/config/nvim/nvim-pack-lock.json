@@ -1,11 +1,11 @@
 {
   "plugins": {
     "SchemaStore.nvim": {
-      "rev": "2f2e148685edd0ad9045b652ae0ce6a94bc94a4a",
+      "rev": "29a31ff8c72c34590cac43af55e954cd9c19d830",
       "src": "https://github.com/b0o/SchemaStore.nvim"
     },
     "codecompanion.nvim": {
-      "rev": "73404a126d54ed337b2f78d4309a2103f9329d9c",
+      "rev": "fa45923110df2424132e3a9b5708361a5d1bb5af",
       "src": "https://github.com/olimorris/codecompanion.nvim"
     },
     "conform.nvim": {
@@ -21,7 +21,7 @@
       "src": "https://github.com/rafamadriz/friendly-snippets"
     },
     "mini.nvim": {
-      "rev": "e20f228837f8c18e5df54305f801d85f18142b73",
+      "rev": "98b42cdb64ca6ab36ec4f5a623f983a9fd579a96",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "minuet-ai.nvim": {
@@ -53,7 +53,7 @@
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-treesitter": {
-      "rev": "d3b72927d068ca6d30a7e2abf2eea660a14414a9",
+      "rev": "5cd21b87616e532f40c0dea11ec35b42e3301d17",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-treesitter-context": {
@@ -65,7 +65,7 @@
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-textobjects"
     },
     "obsidian.nvim": {
-      "rev": "fb17cbbb94ffd86820206cdfb8326988d8ba74c6",
+      "rev": "b19c440f58457bacf7448d7f267d474208bd9685",
       "src": "https://github.com/obsidian-nvim/obsidian.nvim"
     },
     "one-small-step-for-vimkind": {
@@ -109,7 +109,7 @@
       "src": "https://github.com/tpope/vim-speeddating"
     },
     "vim-test": {
-      "rev": "a18a216a37abc894937fb0782299b39b8ef99272",
+      "rev": "7cedbe013261eafb3cbb0c80a3bede1b27e7311e",
       "src": "https://github.com/vim-test/vim-test"
     }
   }
