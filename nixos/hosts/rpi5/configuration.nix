@@ -61,7 +61,6 @@ in
     sops
     firewall
     tailscale
-    cachix
     docker
     reef-roll-filter-ble-gateway
     ../../users.nix
@@ -101,16 +100,23 @@ in
             else
               null;
         };
-        kubernetes = forceRpiBuilder nativeAarch64Pkgs.kubernetes;
-        kubectl = forceRpiBuilder nativeAarch64Pkgs.kubectl;
+        # These packages fail or leak build-host references when cross-built;
+        # use the native aarch64 package set and send them to the RPi5 builder.
         crudini = forceRpiBuilder nativeAarch64Pkgs.crudini;
-        libkrunfw = forceRpiBuilder nativeAarch64Pkgs.libkrunfw;
-        gdb = forceRpiBuilder nativeAarch64Pkgs.gdb;
-        atuin = forceRpiBuilder nativeAarch64Pkgs.atuin;
-        rootlesskit = forceRpiBuilder nativeAarch64Pkgs.rootlesskit;
-        docker-compose = forceRpiBuilder nativeAarch64Pkgs.docker-compose;
-        crun = forceRpiBuilder nativeAarch64Pkgs.crun;
-        qbittorrent = forceRpiBuilder nativeAarch64Pkgs.qbittorrent;
+        home-assistant = forceRpiBuilder nativeAarch64Pkgs.home-assistant;
+        php84 = forceRpiBuilder nativeAarch64Pkgs.php84;
+        amule-daemon = forceRpiBuilder nativeAarch64Pkgs.amule-daemon;
+        qbittorrent-nox = forceRpiBuilder nativeAarch64Pkgs.qbittorrent-nox;
+        kubernetes = forceRpiBuilder nativeAarch64Pkgs.kubernetes;
+        # kubectl = forceRpiBuilder nativeAarch64Pkgs.kubectl;
+        # crudini = forceRpiBuilder nativeAarch64Pkgs.crudini;
+        # libkrunfw = forceRpiBuilder nativeAarch64Pkgs.libkrunfw;
+        # gdb = forceRpiBuilder nativeAarch64Pkgs.gdb;
+        # atuin = forceRpiBuilder nativeAarch64Pkgs.atuin;
+        # rootlesskit = forceRpiBuilder nativeAarch64Pkgs.rootlesskit;
+        # docker-compose = forceRpiBuilder nativeAarch64Pkgs.docker-compose;
+        # crun = forceRpiBuilder nativeAarch64Pkgs.crun;
+        # qbittorrent = forceRpiBuilder nativeAarch64Pkgs.qbittorrent;
       })
       # (final: prev: {
       #   nix = prev.nix.overrideAttrs (_: {
