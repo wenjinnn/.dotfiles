@@ -15,8 +15,6 @@
     with pkgs;
     [
       k9s
-      kubernetes
-      kubernetes-helm
       kubectl
       openiscsi
       nfs-utils
