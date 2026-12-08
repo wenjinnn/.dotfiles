@@ -459,7 +459,7 @@ in
     };
     amule = {
       user = me.username;
-      enable = false;
+      enable = true;
       dataDir = "/home/wenjin/amule";
       ExternalConnectPasswordFile = config.sops.secrets.RPI5_AMULE_EC_PASSWORD.path;
       WebServerPasswordFile = config.sops.secrets.RPI5_AMULE_EC_PASSWORD.path;
