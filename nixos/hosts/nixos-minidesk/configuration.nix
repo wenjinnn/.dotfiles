@@ -44,6 +44,11 @@ in
     "sd_mod"
   ];
   boot.kernelModules = [ "kvm-amd" ];
+
+  services.hardware.openrgb = {
+    enable = true;
+    motherboard = "amd";
+  };
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Launch Steam's Gamepad UI directly in Gamescope.
