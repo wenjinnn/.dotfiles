@@ -17,6 +17,7 @@
   git-sync = import ./git-sync.nix;
   gnome-terminal = import ./gnome-terminal.nix;
   tmux = import ./tmux.nix;
+  t3code = import ./t3code.nix;
   wezterm = import ./wezterm.nix;
   lang = import ./lang.nix;
   vscode = import ./vscode.nix;

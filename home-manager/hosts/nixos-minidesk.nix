@@ -11,6 +11,7 @@
     outputs.homeManagerModules.starship
     outputs.homeManagerModules.llm
     outputs.homeManagerModules.easyeffects
+    outputs.homeManagerModules.t3code
     ../syncthing.nix
   ];
 
