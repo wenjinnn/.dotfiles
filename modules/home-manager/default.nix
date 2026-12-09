@@ -24,6 +24,7 @@
   translate-shell = import ./translate-shell.nix;
   aria2 = import ./aria2.nix;
   starship = import ./starship.nix;
+  atuin = import ./atuin.nix;
   sops = import ./sops.nix;
   mail = import ./mail.nix;
   zellij = import ./zellij.nix;

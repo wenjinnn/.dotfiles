@@ -20,6 +20,7 @@ in
     # If you want to use modules your own flake exports (from modules/home-manager):
     # outputs.homeManagerModules.example
     starship
+    atuin
     neovim
     git
     ctags
@@ -258,16 +259,6 @@ in
         "erasedups"
         "ignoreboth"
       ];
-    };
-    atuin = {
-      enable = true;
-      enableBashIntegration = true;
-      settings = {
-        auto_sync = true;
-        sync_frequency = "10m";
-        sync_address = "http://atuin.ts.${me.domain}";
-        key_path = config.sops.secrets.ATUIN_KEY.path;
-      };
     };
     # github cli
     gh = {
