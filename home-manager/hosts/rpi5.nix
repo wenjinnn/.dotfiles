@@ -36,8 +36,7 @@
   sops = {
     defaultSopsFile = ../../secrets.yaml;
     age = {
-      generateKey = true;
-      sshKeyPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
+      generateKey = false;
       keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
     };
     secrets = {
