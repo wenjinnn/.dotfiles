@@ -11,16 +11,16 @@ all:
 	$(MAKE) home
 home:
 	@set -eu; \
-	generation=$$(nix build --no-link --print-out-paths '.#homeConfigurations."$(USER)@$(HOSTNAME)".activationPackage'); \
+	generation=$$(nix build --keep-going --no-link --print-out-paths '.#homeConfigurations."$(USER)@$(HOSTNAME)".activationPackage'); \
 	nix copy --to "ssh://$(SSH_TARGET)" "$$generation"; \
 	ssh "$(SSH_TARGET)" "mkdir -p ~/.local/state/nix/profiles && nix-env --profile ~/.local/state/nix/profiles/home-manager --set '$$generation' && HOME_MANAGER_BACKUP_EXT=backup '$$generation/activate' --driver-version 1"
 system:
-	$(SUDO) nixos-rebuild switch --flake .#$(HOSTNAME) --target-host $(SSH_TARGET) --elevate=sudo
+	$(SUDO) nixos-rebuild switch --flake .#$(HOSTNAME) --target-host $(SSH_TARGET) --elevate=sudo --keep-going
 else
 all:
-	$(SUDO) nixos-rebuild switch --flake .#$(HOSTNAME) && home-manager switch --flake .#$(USER)@$(HOSTNAME) -b backup
+	$(SUDO) nixos-rebuild switch --flake .#$(HOSTNAME) --keep-going && home-manager switch --flake .#$(USER)@$(HOSTNAME) -b backup --keep-going
 home:
-	home-manager switch --flake .#$(USER)@$(HOSTNAME) -b backup
+	home-manager switch --flake .#$(USER)@$(HOSTNAME) -b backup --keep-going
 system:
-	$(SUDO) nixos-rebuild switch --flake .#$(HOSTNAME)
+	$(SUDO) nixos-rebuild switch --flake .#$(HOSTNAME) --keep-going
 endif
