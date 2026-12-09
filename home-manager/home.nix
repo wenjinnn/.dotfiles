@@ -203,7 +203,7 @@ in
     # sops secrets file location
     SOPS_SECRETS = "${dotfiles_path}/secrets.yaml";
     # setup terminal sounds player
-    PLAYER = "mpv --no-config --no-video --force-window=no --no-terminal --really-quiet";
+    PLAYER = "mpv --no-config --vo=null --no-terminal --really-quiet";
     TERMINAL = lib.getExe pkgs.ghostty;
     # sudo askpass program
     SUDO_ASKPASS = "${pkgs.seahorse}/libexec/seahorse/ssh-askpass";
