@@ -9,6 +9,7 @@
   imports = [
     inputs.sops-nix.homeManagerModules.sops
     outputs.homeManagerModules.starship
+    outputs.homeManagerModules.tmux
     outputs.homeManagerModules.atuin
     outputs.homeManagerModules.llm
     outputs.homeManagerModules.easyeffects
