@@ -10,6 +10,7 @@
     inputs.sops-nix.homeManagerModules.sops
     outputs.homeManagerModules.starship
     outputs.homeManagerModules.atuin
+    outputs.homeManagerModules.t3code
     outputs.homeManagerModules.llm
     ../syncthing.nix
   ];
