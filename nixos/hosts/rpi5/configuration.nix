@@ -297,7 +297,7 @@ in
   services = {
     reef-roll-filter-ble-gateway = {
       enable = true;
-      mode = "auto";
+      mode = "timer";
       modeCheckInterval = 3600;
       scheduledCheckTime = "19:32";
     };
