@@ -22,6 +22,7 @@ in
 {
   imports = [
     outputs.nixosModules.steam
+    outputs.nixosModules.plymouth
     (modulesPath + "/installer/scan/not-detected.nix")
   ]
   ++ (with outputs.nixosModules; [

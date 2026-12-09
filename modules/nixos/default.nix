@@ -22,6 +22,7 @@
   mail = import ./mail.nix;
   steam = import ./steam.nix;
   theme = import ./theme.nix;
+  plymouth = import ./plymouth-steam.nix;
   headscale = import ./headscale.nix;
   tailscale = import ./tailscale.nix;
   rustdesk-server = import ./rustdesk-server.nix;
