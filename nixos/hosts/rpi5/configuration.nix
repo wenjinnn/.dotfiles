@@ -19,6 +19,14 @@ let
     package.overrideAttrs (old: {
       requiredSystemFeatures = lib.unique ((old.requiredSystemFeatures or [ ]) ++ [ "gccarch-armv8-a" ]);
     });
+  rpiPhp84 = nativeAarch64Pkgs.php84.override {
+    packageOverrides = _final: prev: {
+      extensions = prev.extensions // {
+        # JIT PHPTs execute generated AArch64 code; run them on the Pi, not QEMU-user.
+        opcache = forceRpiBuilder prev.extensions.opcache;
+      };
+    };
+  };
   syncthingBaseSettings = builtins.fromJSON (
     builtins.readFile ../../../home-manager/syncthing-settings.json
   );
@@ -104,7 +112,7 @@ in
         # use the native aarch64 package set and send them to the RPi5 builder.
         crudini = forceRpiBuilder nativeAarch64Pkgs.crudini;
         home-assistant = forceRpiBuilder nativeAarch64Pkgs.home-assistant;
-        php84 = forceRpiBuilder nativeAarch64Pkgs.php84;
+        php84 = forceRpiBuilder rpiPhp84;
         amule-daemon = forceRpiBuilder nativeAarch64Pkgs.amule-daemon;
         qbittorrent-nox = forceRpiBuilder nativeAarch64Pkgs.qbittorrent-nox;
         kubectl = forceRpiBuilder nativeAarch64Pkgs.kubectl;
