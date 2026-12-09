@@ -117,6 +117,9 @@ in
         qbittorrent-nox = forceRpiBuilder nativeAarch64Pkgs.qbittorrent-nox;
         kubectl = forceRpiBuilder nativeAarch64Pkgs.kubectl;
         k9s = forceRpiBuilder nativeAarch64Pkgs.k9s;
+        reef-roll-filter-ble-gateway = forceRpiBuilder (
+          nativeAarch64Pkgs.callPackage ../../../pkgs/reef-roll-filter-ble-gateway { }
+        );
       })
     ];
     # Configure your nixpkgs instance
