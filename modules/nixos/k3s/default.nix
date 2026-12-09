@@ -11,15 +11,22 @@
 }:
 {
 
-  environment.systemPackages = lib.optionals (role == "server") (
-    with pkgs;
-    [
-      k9s
-      kubectl
-      openiscsi
-      nfs-utils
-    ]
-  );
+  environment.systemPackages =
+    lib.optionals (role == "server") (
+      with pkgs;
+      [
+        openiscsi
+        nfs-utils
+      ]
+    )
+    ++ lib.optionals (role == "server" && pkgs.stdenv.hostPlatform.isx86_64) (
+      with pkgs;
+      [
+        k9s
+        kubernetes-helm
+        kubectl
+      ]
+    );
 
   environment.variables = lib.optionalAttrs (role == "server") {
     KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";

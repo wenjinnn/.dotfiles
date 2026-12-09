@@ -107,7 +107,8 @@ in
         php84 = forceRpiBuilder nativeAarch64Pkgs.php84;
         amule-daemon = forceRpiBuilder nativeAarch64Pkgs.amule-daemon;
         qbittorrent-nox = forceRpiBuilder nativeAarch64Pkgs.qbittorrent-nox;
-        # kubectl = forceRpiBuilder nativeAarch64Pkgs.kubectl;
+        kubectl = forceRpiBuilder nativeAarch64Pkgs.kubectl;
+        k9s = forceRpiBuilder nativeAarch64Pkgs.k9s;
         # crudini = forceRpiBuilder nativeAarch64Pkgs.crudini;
         # libkrunfw = forceRpiBuilder nativeAarch64Pkgs.libkrunfw;
         # gdb = forceRpiBuilder nativeAarch64Pkgs.gdb;
