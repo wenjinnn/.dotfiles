@@ -37,6 +37,7 @@ in
     llm
     t3code
     theme
+    tuios
     # Or modules exported from other flakes (such as nix-colors):
     # inputs.nix-colors.homeManagerModules.default
 
@@ -79,6 +80,18 @@ in
   };
 
   # Add stuff for your user as you see fit:
+  programs.tuios = {
+    enable = true;
+    settings.appearance = {
+      border_style = "hidden";
+      dockbar_position = "top";
+      sidebar.sections = "sessions:25,terminals,agents:50,files:50";
+      sidebar.files_style = "tree";
+      sidebar.file_icons = false;
+      sidebar.header_style = "plain";
+      window_title_position = "top";
+    };
+  };
   # programs.neovim.enable = true;
   home.packages = with pkgs; [
     pywalfox-native

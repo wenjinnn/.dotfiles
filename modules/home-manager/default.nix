@@ -44,6 +44,7 @@
   pi-theme = import ./pi-theme.nix;
   pi-plugins = import ./pi-plugins.nix;
   ghostty = import ./ghostty.nix;
+  tuios = import ./tuios.nix;
   noctalia = import ./noctalia.nix;
   umbriel = import ./umbriel.nix;
 }
