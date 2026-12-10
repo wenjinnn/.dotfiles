@@ -85,11 +85,13 @@ in
     settings.appearance = {
       border_style = "hidden";
       dockbar_position = "top";
+      dock_pill_caps = false;
       sidebar.sections = "sessions:25,terminals,agents:50,files:50";
       sidebar.files_style = "tree";
       sidebar.file_icons = false;
       sidebar.header_style = "plain";
       window_title_position = "top";
+      window_title_style = "tab";
     };
   };
   # programs.neovim.enable = true;
