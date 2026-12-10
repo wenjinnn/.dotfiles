@@ -1,5 +1,10 @@
 { outputs, pkgs, ... }:
 {
+  kernelParams = [
+    "quiet"
+    "splash"
+    "console=/dev/null"
+  ];
   boot.plymouth = {
     enable = true;
     theme = "nixos-chase-glitch-steam-mark";

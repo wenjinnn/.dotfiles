@@ -11,8 +11,8 @@
 let
   inherit
     (lib.recursiveUpdate {
-      steps = 4;
-      ticks = 4;
+      steps = 16;
+      ticks = 1;
       trail = 2;
       dim = 0.3;
       height = 400;
@@ -112,11 +112,11 @@ let
       render() {
         rm -rf frames
         ${makeFrames {
-          steps = 10;
+          steps = 16;
           height = "$1";
         }}
         ${prepareFrames {
-          introFrames = 150;
+          introFrames = 250;
           loopCount = 3;
         }}
         if [ "$4" = lossless ]; then
@@ -126,8 +126,8 @@ let
         else
           codec=(-c:v libx264 -crf "$4" -preset slow -movflags +faststart); pixfmt=yuv420p
         fi
-        ffmpeg -loglevel error -framerate 30 -i frames/frame-%d.png \
-          -f lavfi -i "color=0x$background_hex:s=$2x$3:r=30" \
+        ffmpeg -loglevel error -framerate 50 -i frames/frame-%d.png \
+          -f lavfi -i "color=0x$background_hex:s=$2x$3:r=50" \
           -filter_complex "[1][0]overlay=(W-w)/2:(H-h)/2:shortest=1,format=$pixfmt" \
           -an "''${codec[@]}" "$5"
       }
@@ -155,7 +155,7 @@ stdenvNoCC.mkDerivation {
     ${colours}
     ${makeFrames { inherit steps height; }}
     ${prepareFrames {
-      introFrames = 60;
+      introFrames = 250;
       loopCount = 1;
     }}
     optipng -quiet -o1 frames/*.png
@@ -166,7 +166,7 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$themedir"
     cp frames/frame-*.png "$themedir/"
     frame_count=$(ls frames/*.png | wc -l)
-    intro_frame_count=60
+    intro_frame_count=250
 
     sed -e "s/FRAME_COUNT_PLACEHOLDER/$frame_count/" \
         -e "s/INTRO_COUNT_PLACEHOLDER/$intro_frame_count/" \
