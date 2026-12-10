@@ -14,6 +14,7 @@
   # jdtls wrapper for pi-lens: no metadata files at project root + shared nvim cache dirs
   jdtls-pi-lens = pkgs.callPackage ./jdtls-pi-lens { };
   reef-roll-filter-ble-gateway = pkgs.callPackage ./reef-roll-filter-ble-gateway { };
+  gamescope-idle = pkgs.callPackage ./gamescope-idle/package.nix { };
   plymouth-nixos-chase = pkgs.callPackage ./plymouth-nixos-chase/package.nix { };
   plymouth-nixos-chase-glitch-mark = pkgs.callPackage ./plymouth-nixos-chase/package.nix {
     settings.glitch = 1;
