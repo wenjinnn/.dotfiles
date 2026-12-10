@@ -5,6 +5,7 @@
       "quiet"
       "splash"
       "console=/dev/null"
+      "plymouth.graphical"
     ];
     plymouth = {
       enable = true;
