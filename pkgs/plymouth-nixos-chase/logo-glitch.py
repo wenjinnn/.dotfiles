@@ -29,10 +29,9 @@ TEAR = 0.015        # max slice shift, as a share of the logo width
 SPLIT = 0.003        # max red/cyan channel split, as a share of the logo width
 SCANLINES = 0.18     # how dark the scanlines get at full strength
 NEON = [(0, 170, 255), (255, 42, 109)]  # #00aaff, #ff2a6d
-# Burst strengths, frame by frame: hits hard, stutters, fades out.
 BURST = [0.4, 0.18, 0.25, 0.12, 0.08]
-BURST_AT = 0.62      # where in the loop the burst starts (0 to 1)
-FLICKER_AT = 0.25    # a single weaker glitch frame here
+BURST_AT = 0.62
+FLICKER_AT = 0.25
 FLICKER = 0.12
 
 
@@ -89,29 +88,33 @@ def glitch(img, k, rng, logo_x, logo_w, neon=NEON, unit=1, rows=None, background
 
 
 def main():
-    in_dir, out_dir, repeat = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])
-    hold = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+    in_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
+    intro_frames, cycle_frames = int(sys.argv[3]), int(sys.argv[4])
     src = sorted(in_dir.glob("frame-*.png"), key=lambda p: int(p.stem.split("-")[1]))
-    if not src:
-        sys.exit(f"no frame-*.png in {in_dir}")
-    total = len(src) * repeat
+    if not src or cycle_frames < 1 or not 0 <= intro_frames <= len(src):
+        sys.exit(f"expected frames, an intro length within {len(src)}, and a positive cycle length")
 
-    strength = {(int(total * FLICKER_AT) + j) % total: FLICKER for j in range(hold)}
-    start = int(total * BURST_AT)
-    for i, k in enumerate(BURST):
+    hold = max(1, round(cycle_frames / 20))
+    strengths = {}
+    flicker_start = int(cycle_frames * FLICKER_AT)
+    for j in range(hold):
+        strengths[flicker_start + j] = FLICKER
+    burst_start = int(cycle_frames * BURST_AT)
+    for burst_index, strength in enumerate(BURST):
         for j in range(hold):
-            strength[(start + i * hold + j) % total] = k
+            strengths[burst_start + burst_index * hold + j] = strength
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    for i in range(total):
-        logo = Image.open(src[i % len(src)]).convert("RGBA")
+    for i, path in enumerate(src):
+        logo = Image.open(path).convert("RGBA")
         lw, lh = logo.size
         pad = round(lw * (TEAR + SPLIT)) + 2
         background = (0, 0, 0)
         frame = Image.new("RGB", (lw + 2 * pad, lh), background)
         frame.paste(logo, (pad, 0), logo)
-        if i in strength:
-            frame = glitch(frame, strength[i], random.Random(i), pad, lw, neon=NEON,
+        strength = strengths.get(i % cycle_frames) if i < intro_frames else None
+        if strength is not None:
+            frame = glitch(frame, strength, random.Random(i), pad, lw, neon=NEON,
                            background=background)
         # 1-indexed, like the chase frames
         frame.save(out_dir / f"frame-{i + 1}.png")

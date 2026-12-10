@@ -1,4 +1,4 @@
-// nixos-chase Plymouth script: plays pre-rendered logo frames once, plus a password
+// nixos-chase Plymouth script: loops pre-rendered logo frames, plus a password
 // prompt, a boot/shutdown label and status messages.
 //
 // Frame loop and prompt code adapted from https://github.com/Muddyblack/NixOS
@@ -8,6 +8,8 @@ Window.SetBackgroundTopColor(BACKGROUND_PLACEHOLDER);
 Window.SetBackgroundBottomColor(BACKGROUND_PLACEHOLDER);
 
 frame_count = FRAME_COUNT_PLACEHOLDER;
+intro_frame_count = INTRO_COUNT_PLACEHOLDER;
+loop_frame_count = frame_count - intro_frame_count;
 
 // Get screen dimensions
 screen_width = Window.GetWidth();
@@ -29,9 +31,16 @@ ticks_per_frame = TICKS_PER_FRAME_PLACEHOLDER;
 progress = 0;
 
 fun refresh_callback() {
-  if (progress < frame_count * ticks_per_frame) {
+  intro_ticks = intro_frame_count * ticks_per_frame;
+  if (progress < intro_ticks) {
     anim_sprite.SetImage(anim_image[Math.Int(progress / ticks_per_frame)]);
     progress++;
+  } else {
+    loop_ticks = loop_frame_count * ticks_per_frame;
+    loop_progress = progress - intro_ticks;
+    loop_frame = intro_frame_count + Math.Int(loop_progress / ticks_per_frame) % loop_frame_count;
+    anim_sprite.SetImage(anim_image[loop_frame]);
+    progress = intro_ticks + (loop_progress + 1) % loop_ticks;
   }
 }
 

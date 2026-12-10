@@ -42,7 +42,6 @@ let
     {
       steps,
       height,
-      hold ? 1,
     }:
     ''
       python3 -I ${./logo-chase.py} "$logo_file" frames ${toString steps} ${toString trail} ${toString dim}
@@ -56,11 +55,46 @@ let
       resvg --height "$steam_height" ${./steam.svg} steam.png
       python3 -I ${./compose.py} frames steam.png "$steam_gap"
       rm steam.png
+    '';
+
+  prepareFrames =
+    {
+      introFrames,
+      loopCount,
+    }:
     ''
-    + lib.optionalString (glitch > 0) ''
-      python3 -I ${./logo-glitch.py} frames glitched ${toString glitch} ${toString hold}
-      rm -r frames
-      mv glitched frames
+      mkdir clean-frames sequence
+      cp frames/frame-*.png clean-frames/
+      clean_frames=(clean-frames/frame-*.png)
+      clean_frame_count=''${#clean_frames[@]}
+      i=1
+      frame=1
+      while [ "$i" -le ${toString introFrames} ]; do
+        cp "clean-frames/frame-$frame.png" "sequence/frame-$i.png"
+        i=$((i + 1))
+        frame=$((frame + 1))
+        if [ "$frame" -gt "$clean_frame_count" ]; then frame=1; fi
+      done
+      cycle=0
+      while [ "$cycle" -lt ${toString loopCount} ]; do
+        frame_in_cycle=0
+        while [ "$frame_in_cycle" -lt "$clean_frame_count" ]; do
+          cp "clean-frames/frame-$frame.png" "sequence/frame-$i.png"
+          i=$((i + 1))
+          frame_in_cycle=$((frame_in_cycle + 1))
+          frame=$((frame + 1))
+          if [ "$frame" -gt "$clean_frame_count" ]; then frame=1; fi
+        done
+        cycle=$((cycle + 1))
+      done
+      rm -rf clean-frames frames
+      ${
+        if glitch > 0 then
+          "python3 -I ${./logo-glitch.py} sequence frames ${toString introFrames} \"$clean_frame_count\""
+        else
+          "mv sequence frames"
+      }
+      rm -rf sequence
     '';
 
   videos = stdenvNoCC.mkDerivation {
@@ -80,7 +114,10 @@ let
         ${makeFrames {
           steps = 10;
           height = "$1";
-          hold = 3;
+        }}
+        ${prepareFrames {
+          introFrames = 150;
+          loopCount = 3;
         }}
         if [ "$4" = lossless ]; then
           codec=(-c:v libvpx-vp9 -lossless 1 -row-mt 1); pixfmt=yuv444p
@@ -117,6 +154,10 @@ stdenvNoCC.mkDerivation {
   buildPhase = ''
     ${colours}
     ${makeFrames { inherit steps height; }}
+    ${prepareFrames {
+      introFrames = 60;
+      loopCount = 1;
+    }}
     optipng -quiet -o1 frames/*.png
   '';
 
@@ -125,8 +166,10 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$themedir"
     cp frames/frame-*.png "$themedir/"
     frame_count=$(ls frames/*.png | wc -l)
+    intro_frame_count=60
 
     sed -e "s/FRAME_COUNT_PLACEHOLDER/$frame_count/" \
+        -e "s/INTRO_COUNT_PLACEHOLDER/$intro_frame_count/" \
         -e "s/TICKS_PER_FRAME_PLACEHOLDER/${toString ticks}/" \
         -e "s/BACKGROUND_PLACEHOLDER/$background/" \
         -e "s/TEXT_PLACEHOLDER/$text/" \
