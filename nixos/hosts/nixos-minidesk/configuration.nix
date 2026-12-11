@@ -100,6 +100,14 @@ in
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
   security.sudo.wheelNeedsPassword = false;
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.login1.inhibit-block-sleep" &&
+          subject.user == "wenjin") {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 
   systemd.services.k3s.serviceConfig.CPUWeight = 20;
 

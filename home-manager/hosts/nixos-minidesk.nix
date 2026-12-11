@@ -46,12 +46,7 @@ let
     done
   '';
   steamSleepInhibitor = pkgs.writeShellScript "steam-sleep-inhibitor" ''
-    set -eu
-    timeout="$(${readSteamSuspendTimeout})"
-    if [[ "$timeout" =~ ^[0-9]+$ ]] && [ "$timeout" -gt 0 ]; then
-      exec ${pkgs.systemd}/bin/systemd-inhibit --what=sleep --mode=block --who=steam-power-screen-off --why="Steam idle sleep is mapped to display-off" -- ${pkgs.coreutils}/bin/sleep infinity
-    fi
-    exec ${pkgs.coreutils}/bin/sleep infinity
+    exec ${pkgs.systemd}/bin/systemd-inhibit --what=sleep --mode=block --who=steam-power-screen-off --why="Steam sleep is remapped to display-off" -- ${pkgs.coreutils}/bin/sleep infinity
   '';
 in
 {
@@ -133,7 +128,7 @@ in
     Unit.Description = "Reload Steam-to-display idle mapping after Steam power settings change";
     Service = {
       Type = "oneshot";
-      ExecStart = "${pkgs.systemd}/bin/systemctl --user restart gamescope-idle.service gamescope-sleep-inhibitor.service";
+      ExecStart = "${pkgs.systemd}/bin/systemctl --user restart gamescope-idle.service";
     };
   };
 
