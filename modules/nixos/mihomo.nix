@@ -12,6 +12,7 @@ let
     "flannel.1"
     "veth*"
   ];
+  providerNoticeExcludeFilter = builtins.toJSON "(?i)(此服务流量已用尽|流量已用尽|流量用尽|流量耗尽|剩余:\\s*-[0-9.]+\\s*GB|到期:\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}|所有倍率节点|不受倍率限制|拉取于|[0-9]+\\s*天后重置流量)";
 in
 {
   imports = with outputs.nixosModules; [
@@ -46,7 +47,6 @@ in
           interval: 300
           timeout: 1000
           tolerance: 100
-        exclude-filter: '(?i)(此服务流量已用尽|流量已用尽|流量用尽|流量耗尽|剩余:\s*-[0-9.]+\s*GB)'
         path: ./proxy_provider/p2.yaml
         url: "${config.sops.placeholder.MIHOMO_PROVIDER2}"
       p3:
@@ -233,6 +233,7 @@ in
       # 例如 [WARP, all, auto-fast, hongkong, taiwan, japan, singapore, USA, other-region, DIRECT],
       - name: auto-fast
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p3
         - p2
@@ -240,6 +241,7 @@ in
         tolerance: 2
       - name: JMS
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p3
       - name: manual
@@ -292,6 +294,7 @@ in
 
       - name: AI
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         proxies:
         - JMS
         - taiwan
@@ -312,11 +315,13 @@ in
         filter: "S1|S2"
       - name: steam
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p1
         filter: "D1"
       - name: netflix
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         proxies:
         - taiwan
         - singapore
@@ -326,6 +331,7 @@ in
         - p2
       - name: video
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         proxies:
         - hongkong
         - netflix
@@ -375,6 +381,7 @@ in
       # continent
       - name: asia
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
@@ -383,95 +390,111 @@ in
       # region
       - name: hongkong
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)港|hk|hongkong|hong kong"
       - name: taiwan
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)台|tw|taiwan"
       - name: japan
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)japan|jp|japan"
       - name: USA
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)美|unitedstates|united states"
       - name: UK
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p1
         filter: "(?i)英|uk|unitedkingdom|united kingdom"
       - name: korea
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)韩|korea"
       - name: canada
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)加|canada"
       - name: germany
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)德|ge|germany"
       - name: russia
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)俄|russia"
       - name: ireland
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)爱|ireland"
       - name: SA
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)非|sa|south africa"
       - name: netherlands
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)荷|cl|netherlands"
       - name: france
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)法|france"
       - name: singapore
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)(新|sg|singapore)"
       - name: other-region
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
         filter: "(?i)^(?!.*(?:🇭🇰|🇯🇵|🇺🇸|🇸🇬|🇨🇳|港|hk|hongkong|台|tw|taiwan|日|jp|japan|新|sg|singapore|美|us|unitedstates|英|uk|unitedkingdom)).*"
       - name: all
         type: url-test
+        exclude-filter: ${providerNoticeExcludeFilter}
         use:
         - p2
         - p1
