@@ -1,10 +1,18 @@
 {
   pkgs,
+  lib,
   config,
   outputs,
   me,
   ...
 }:
+let
+  excludeInterfaces = lib.optional (config.networking.hostName != "rpi5") "tailscale0" ++ [
+    "cni0"
+    "flannel.1"
+    "veth*"
+  ];
+in
 {
   imports = with outputs.nixosModules; [
     sops
@@ -38,6 +46,7 @@
           interval: 300
           timeout: 1000
           tolerance: 100
+        exclude-filter: '(?i)(此服务流量已用尽|流量已用尽|流量用尽|流量耗尽|剩余:\s*-[0-9.]+\s*GB)'
         path: ./proxy_provider/p2.yaml
         url: "${config.sops.placeholder.MIHOMO_PROVIDER2}"
       p3:
@@ -142,11 +151,7 @@
       auto-redirect: true
       auto-detect-interface: true
       strict-route: true
-      exclude-interface:
-        - "tailscale0"
-        - "cni0"
-        - "flannel.1"
-        - "veth*"
+      exclude-interface: ${builtins.toJSON excludeInterfaces}
       route-exclude-address:
         - "100.64.0.0/10"
         - "fd7a:115c:a1e0::/48"
