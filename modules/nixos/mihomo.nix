@@ -529,6 +529,7 @@ in
       - GEOSITE,reddit,JMS
       - GEOSITE,youtube,JMS
       - GEOSITE,spotify,JMS
+      - GEOSITE,discord,JMS
       - GEOSITE,apple,universal
       - GEOSITE,apple-cn,universal
       - GEOSITE,ehentai,universal
