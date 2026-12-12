@@ -241,7 +241,6 @@ in
       - name: JMS
         type: url-test
         use:
-        - p1
         - p3
       - name: manual
         type: select
