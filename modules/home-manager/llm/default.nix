@@ -383,6 +383,7 @@ in
           defaultProvider = "openai-codex";
           defaultModel = "gpt-6-luna";
           defaultThinkingLevel = "high";
+          retry.maxRetries = 100;
           tuiMode = "regular";
           # quietStartup = true;
           subagents = {
