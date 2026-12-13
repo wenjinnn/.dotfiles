@@ -136,6 +136,18 @@ in
 
   time.timeZone = "Asia/Shanghai";
 
+  security.sudo.extraRules = [
+    {
+      users = [ me.username ];
+      commands = [
+        {
+          command = "/run/current-system/sw/bin/nixos-rebuild";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
+
   # Headscale advertises the Tailscale service names, but the host itself
   # cannot resolve its own ts.wenjin.me name during early boot.
   networking.hosts."100.64.0.1" = [ "nextcloud.ts.${me.domain}" ];
