@@ -29,7 +29,7 @@ in
     proxy-providers:
       p1:
         type: http
-        interval: 36000
+        interval: 21600
         health-check:
           enable: true
           url: https://cp.cloudflare.com
@@ -40,7 +40,7 @@ in
         url: "${config.sops.placeholder.MIHOMO_PROVIDER}"
       p2:
         type: http
-        interval: 36000
+        interval: 21600
         health-check:
           enable: true
           url: https://cp.cloudflare.com
@@ -51,7 +51,7 @@ in
         url: "${config.sops.placeholder.MIHOMO_PROVIDER2}"
       p3:
         type: http
-        interval: 36000
+        interval: 21600
         health-check:
           enable: true
           url: https://cp.cloudflare.com
