@@ -128,6 +128,11 @@ in
       allowUnfree = true;
     };
   };
+  environment.systemPackages = with pkgs; [
+    raspberrypi-eeprom
+    nvme-cli
+  ];
+
 
   # Use the Raspberry Pi kernel package provided by nixos-raspberrypi.
   boot.kernelPackages = lib.mkForce (
