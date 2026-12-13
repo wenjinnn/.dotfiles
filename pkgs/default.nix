@@ -2,6 +2,9 @@
 # You can build them using 'nix build .#example'
 { pkgs, ... }:
 {
+  rex = pkgs.callPackage ./rex { };
+  rex-rune = pkgs.callPackage ./rex-rune { };
+
   # example = pkgs.callPackage ./example { };
   wallpaper-get = pkgs.callPackage ./wallpaper-get { };
   wallpaper-switch = pkgs.callPackage ./wallpaper-switch { };

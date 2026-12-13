@@ -45,6 +45,7 @@
   pi-plugins = import ./pi-plugins.nix;
   ghostty = import ./ghostty.nix;
   tuios = import ./tuios.nix;
+  rex-rune = import ./rex-rune.nix;
   noctalia = import ./noctalia.nix;
   umbriel = import ./umbriel.nix;
 }
