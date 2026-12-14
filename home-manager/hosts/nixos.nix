@@ -39,6 +39,10 @@
   services.remmina.enable = true;
 
   programs = {
+    rex-rune = {
+      enable = true;
+      settings.font_family = "CaskaydiaCove Nerd Font";
+    };
     obs-studio = {
       enable = true;
       plugins = with pkgs.obs-studio-plugins; [

@@ -36,6 +36,14 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ];
 
+    home.activation.rexRunePiIntegration = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      if [[ -v DRY_RUN ]]; then
+        echo "Would install Rex's Pi skill integration"
+      else
+        ${lib.getExe pkgs.rex} skill setup --agent pi
+      fi
+    '';
+
     home.activation.rexRuneSettings = lib.mkIf (cfg.settings != { }) (
       lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         configFile="${config.xdg.configHome}/rex-rune/workspace.json"
