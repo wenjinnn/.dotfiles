@@ -26,6 +26,7 @@
   headscale = import ./headscale.nix;
   tailscale = import ./tailscale.nix;
   rustdesk-server = import ./rustdesk-server.nix;
+  rex = import ./rex.nix;
   de = import ./de.nix;
   k3s = import ./k3s;
   cachix = import ./cachix.nix;
