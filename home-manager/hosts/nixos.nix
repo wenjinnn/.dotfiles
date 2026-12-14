@@ -41,7 +41,7 @@
   programs = {
     rex-rune = {
       enable = true;
-      settings.font_family = "CaskaydiaCove Nerd Font";
+      settings = builtins.fromJSON (builtins.readFile ../../xdg/config/rex-rune/workspace.json);
     };
     obs-studio = {
       enable = true;
