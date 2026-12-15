@@ -205,11 +205,11 @@
         mirrors:
           docker.io:
             endpoint:
-              - "http://rpi5:5000"
+              - "http://nixos-rpi5:5000"
               - "https://registry-1.docker.io"
           rancher:
             endpoint:
-              - "http://rpi5:5000"
+              - "http://nixos-rpi5:5000"
               - "https://rancher.mirror.aliyuncs.com"
       '';
     };
