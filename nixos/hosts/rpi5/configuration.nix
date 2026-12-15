@@ -72,7 +72,7 @@ in
     docker
     reef-roll-filter-ble-gateway
     ../../users.nix
-    ./disko-usb-btrfs.nix
+    ./disko-nvme-btrfs.nix
     ./pi5-configtxt.nix
 
     # Import your generated (nixos-generate-config) hardware configuration
