@@ -333,6 +333,7 @@ in
         type: url-test
         exclude-filter: ${providerNoticeExcludeFilter}
         proxies:
+        - JMS
         - hongkong
         - netflix
         - taiwan
@@ -343,6 +344,15 @@ in
         - p1
         - p3
         filter: "US|TW|SG|JA|HK|D1"
+      - name: download
+        type: select
+        exclude-filter: ${providerNoticeExcludeFilter}
+        proxies:
+        - JMS
+        use:
+        - p1
+        - p2
+        filter: "1x"
       - name: universal
         type: select
         proxies:
@@ -509,8 +519,8 @@ in
       - IP-CIDR,172.1.1.0/24,DIRECT,no-resolve
       - DOMAIN-SUFFIX,${me.domain},DIRECT
       - DOMAIN-SUFFIX,open-meteo.com,DIRECT
-      - DOMAIN-SUFFIX,nixos.org,JMS
-      - DOMAIN-SUFFIX,cachix.org,JMS
+      - DOMAIN-SUFFIX,nixos.org,download
+      - DOMAIN-SUFFIX,cachix.org,download
       - DOMAIN-SUFFIX,missav.ai,video
       - DOMAIN-SUFFIX,javmost.ws,video
       - DOMAIN-SUFFIX,pornhub.com,video
