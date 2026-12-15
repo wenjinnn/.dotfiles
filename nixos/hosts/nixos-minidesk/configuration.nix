@@ -29,6 +29,7 @@ in
     bluetooth
     firewall
     systemd-boot
+    rex
     (k3s {
       serverAddr = "https://nixos.ts.wenjin.me:6443";
     })
