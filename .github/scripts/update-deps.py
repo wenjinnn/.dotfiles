@@ -6,8 +6,9 @@ Tracks every pinned dependency:
 * commit-pinned repos in modules/home-manager/de.nix
 * tag-pinned GitHub packages (pkgs/pi-acp/package.nix)
 * TypeBox, tracked from the npm registry's latest dist-tag
-* DBX's latest GitHub release, reported for manual refresh because it also pins
-  Cargo and pnpm dependency hashes
+* DBX and Rex Rune's latest GitHub releases, reported for manual refresh because
+  they also pin coordinated dependency or architecture-specific hashes
+* Rex Server's latest stable release from Superlogical's release metadata API
 
 For each update entry it compares the pinned rev against the latest upstream rev
 (commit mode: default-branch HEAD; tag mode: latest release tag; npm-latest mode:
@@ -42,6 +43,7 @@ PREFETCH_NPM_DEPS = os.environ.get("PREFETCH_NPM_DEPS", "prefetch-npm-deps")
 DRY_RUN = "--dry-run" in sys.argv
 
 API = "https://api.github.com/repos/{owner}/{name}"
+REX_SERVER_STABLE_API = "https://blob.superlogical.com/api/releases/rex/stable"
 
 # (file, owner, name, hash-field-name, mode, tag-prefix, source)
 # mode "commit": track default-branch HEAD; the nix block has a plain `rev`.
@@ -130,10 +132,11 @@ REPOS = [
     ),
 ]
 
-# DBX's source and lockfile hashes need coordinated updates, so check its latest
-# release without rewriting the package automatically.
+# These releases need coordinated dependency/platform hashes, so check for new
+# versions without rewriting their packages automatically.
 RELEASE_CHECKS = [
     ("pkgs/dbx/default.nix", "t8y2", "dbx", "v"),
+    ("pkgs/rex-rune/default.nix", "shuv1337", "rex-rune", "v"),
 ]
 
 
@@ -272,6 +275,45 @@ def latest_rev(owner, name, mode, prefix):
     if not sha:
         raise RuntimeError(f"{owner}/{name}: no default-branch HEAD found")
     return sha
+
+
+def latest_rex_server_stable_version():
+    proc = subprocess.run(
+        [
+            CURL,
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "--max-time",
+            "30",
+            REX_SERVER_STABLE_API,
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=45,
+    )
+    try:
+        release = json.loads(proc.stdout)
+    except json.JSONDecodeError as error:
+        raise RuntimeError(
+            "Superlogical Rex release API returned invalid JSON"
+        ) from error
+    if not isinstance(release, dict):
+        raise TypeError("Superlogical Rex release API returned invalid metadata")
+    version = release.get("version")
+    if release.get("product") != "rex" or release.get("channel") != "stable":
+        raise RuntimeError("Superlogical Rex release API returned the wrong channel")
+    if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise RuntimeError(
+            "Superlogical Rex stable release API returned no stable version"
+        )
+    return version
 
 
 # ------------------------------------------------------------- nix file parse
@@ -727,7 +769,7 @@ def main():
             else:
                 warning = (
                     f"{owner}/{name}: {latest_tag} is available, but {path} pins "
-                    f"{pinned_version}; refresh the version, source, Cargo, and pnpm hashes together"
+                    f"{pinned_version}; refresh the version and related fixed-output hashes together"
                 )
                 print(f"::warning title=Release update available::{warning}")
                 warnings.append(warning)
@@ -741,6 +783,35 @@ def main():
             print(f"::warning title=Release check failed::{warning}")
             warnings.append(warning)
         print("::endgroup::")
+
+    print("::group::Checking Rex Server stable release")
+    try:
+        path = "pkgs/rex/default.nix"
+        pinned_version = file_field(read_file(path), "version")
+        if not pinned_version:
+            raise RuntimeError(f"no top-level `version` in {path}")
+        latest_version = latest_rex_server_stable_version()
+        if latest_version == pinned_version:
+            print(f"  ✅ up to date ({latest_version})")
+        else:
+            warning = (
+                f"Rex Server: {latest_version} is available, but {path} pins "
+                f"{pinned_version}; refresh the version, both binary hashes, "
+                f"and the auxiliary-assets hash together"
+            )
+            print(f"::warning title=Release update available::{warning}")
+            warnings.append(warning)
+    except (
+        OSError,
+        TypeError,
+        ValueError,
+        RuntimeError,
+        subprocess.SubprocessError,
+    ) as e:
+        warning = f"Rex Server stable release check failed: {e}"
+        print(f"::warning title=Release check failed::{warning}")
+        warnings.append(warning)
+    print("::endgroup::")
 
     updated = len(updated_repos) > 0
     set_output("updated", "true" if updated else "false")
