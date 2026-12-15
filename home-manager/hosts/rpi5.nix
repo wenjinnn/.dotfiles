@@ -11,7 +11,6 @@
     outputs.homeManagerModules.starship
     outputs.homeManagerModules.tmux
     outputs.homeManagerModules.atuin
-    outputs.homeManagerModules.t3code
     outputs.homeManagerModules.llm
     ../syncthing.nix
   ];

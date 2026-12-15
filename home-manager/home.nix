@@ -35,7 +35,6 @@ in
     git-sync
     tmux
     llm
-    t3code
     theme
     tuios
     rex-rune

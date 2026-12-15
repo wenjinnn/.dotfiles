@@ -13,7 +13,6 @@
     outputs.homeManagerModules.atuin
     outputs.homeManagerModules.llm
     outputs.homeManagerModules.easyeffects
-    outputs.homeManagerModules.t3code
     ../syncthing.nix
   ];
 
