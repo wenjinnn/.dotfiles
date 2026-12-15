@@ -133,7 +133,6 @@ in
     nvme-cli
   ];
 
-
   # Use the Raspberry Pi kernel package provided by nixos-raspberrypi.
   boot.kernelPackages = lib.mkForce (
     inputs.nixos-raspberrypi.packages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_rpi5
@@ -465,6 +464,8 @@ in
         # given the users in this list the right to specify additional substituters via:
         #    1. `nixConfig.substituers` in `flake.nix`
         substituters = [
+          # Reuse cross-compiled store paths already present on the Minidesk.
+          "ssh://wenjin@nixos-minidesk?priority=0&trusted=true"
           "https://cache.nixos.org"
           "https://nixos-raspberrypi.cachix.org"
         ];

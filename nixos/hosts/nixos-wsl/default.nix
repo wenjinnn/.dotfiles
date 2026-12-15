@@ -31,6 +31,11 @@
     # ./users.nix
   ];
 
+  nix.settings.substituters = [
+    "ssh://wenjin@nixos?priority=0&trusted=true"
+    "ssh://wenjin@nixos-minidesk?priority=0&trusted=true"
+  ];
+
   services.openssh = {
     ports = [
       2222
