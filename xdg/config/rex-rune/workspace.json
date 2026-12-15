@@ -13,13 +13,23 @@
   "hosts": [
     {
       "collapsed": false,
-      "endpoint": "unix:///run/user/1003/rex/server.sock",
+      "endpoint": "ssh://wenjin@nixos/run/rex/server.sock",
       "label": "nixos"
     },
     {
       "collapsed": false,
-      "endpoint": "unix:///run/rex/server.sock",
-      "label": "nixos"
+      "endpoint": "ssh://wenjin@rpi5/run/rex/server.sock",
+      "label": "rpi5"
+    },
+    {
+      "collapsed": false,
+      "endpoint": "ssh://wenjin@nixos-wsl:2222/run/rex/server.sock",
+      "label": "nixos-wsl"
+    },
+    {
+      "collapsed": false,
+      "endpoint": "ssh://wenjin@nixos-minidesk/run/rex/server.sock",
+      "label": "nixos-minidesk"
     }
   ],
   "interface": {

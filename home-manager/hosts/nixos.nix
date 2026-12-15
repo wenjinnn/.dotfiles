@@ -39,10 +39,6 @@
   services.remmina.enable = true;
 
   programs = {
-    rex-rune = {
-      enable = true;
-      settings = builtins.fromJSON (builtins.readFile ../../xdg/config/rex-rune/workspace.json);
-    };
     obs-studio = {
       enable = true;
       plugins = with pkgs.obs-studio-plugins; [
