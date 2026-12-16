@@ -69,6 +69,7 @@ in
     sops
     firewall
     tailscale
+    rex
     docker
     reef-roll-filter-ble-gateway
     ../../users.nix
