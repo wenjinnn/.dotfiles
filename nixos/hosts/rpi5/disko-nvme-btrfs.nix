@@ -21,9 +21,9 @@ let
       mountpoint = "/boot/firmware";
       mountOptions = [
         "noatime"
-        "noauto"
-        "x-systemd.automount"
-        "x-systemd.idle-timeout=1min"
+        # "noauto"
+        # "x-systemd.automount"
+        # "x-systemd.idle-timeout=1min"
       ];
     };
   };
@@ -40,9 +40,9 @@ let
       mountpoint = "/boot";
       mountOptions = [
         "noatime"
-        "noauto"
-        "x-systemd.automount"
-        "x-systemd.idle-timeout=1min"
+        # "noauto"
+        # "x-systemd.automount"
+        # "x-systemd.idle-timeout=1min"
         "umask=0077"
       ];
     };
