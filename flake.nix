@@ -187,7 +187,7 @@
             ./nixos/hosts/aliyun
           ];
         };
-        rpi5 = nixos-raspberrypi.lib.nixosSystem {
+        nixos-rpi5 = nixos-raspberrypi.lib.nixosSystem {
           system = "aarch64-linux";
           specialArgs = {
             inherit
