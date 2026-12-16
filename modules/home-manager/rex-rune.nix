@@ -81,8 +81,8 @@ in
                 endpoint = "ssh://${config.home.username}@nixos/run/rex/server.sock";
               }
               {
-                name = "rpi5";
-                endpoint = "ssh://${config.home.username}@rpi5/run/rex/server.sock";
+                name = "nixos-rpi5";
+                endpoint = "ssh://${config.home.username}@nixos-rpi5/run/rex/server.sock";
               }
               {
                 name = "nixos-wsl";

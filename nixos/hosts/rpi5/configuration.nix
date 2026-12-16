@@ -31,12 +31,12 @@ let
     builtins.readFile ../../../home-manager/syncthing-settings.json
   );
   syncthingSettings = syncthingBaseSettings // {
-    devices = lib.removeAttrs syncthingBaseSettings.devices [ "rpi5" ];
+    devices = lib.removeAttrs syncthingBaseSettings.devices [ "nixos-rpi5" ];
     folders = lib.mapAttrs (
       _: folder:
       folder
       // {
-        devices = lib.filter (device: device != "rpi5") folder.devices;
+        devices = lib.filter (device: device != "nixos-rpi5") folder.devices;
       }
     ) syncthingBaseSettings.folders;
   };

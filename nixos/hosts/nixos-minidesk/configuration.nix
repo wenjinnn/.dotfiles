@@ -83,7 +83,7 @@ in
     distributedBuilds = true;
     buildMachines = [
       {
-        hostName = "rpi5";
+        hostName = "nixos-rpi5";
         system = "aarch64-linux";
         protocol = "ssh-ng";
         sshUser = "wenjin";
