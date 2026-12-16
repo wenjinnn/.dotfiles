@@ -7,7 +7,7 @@
   ...
 }:
 let
-  excludeInterfaces = lib.optional (config.networking.hostName != "rpi5") "tailscale0" ++ [
+  excludeInterfaces = lib.optional (config.networking.hostName != "nixos-rpi5") "tailscale0" ++ [
     "cni0"
     "flannel.1"
     "veth*"

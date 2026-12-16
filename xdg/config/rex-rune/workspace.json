@@ -18,8 +18,8 @@
     },
     {
       "collapsed": false,
-      "endpoint": "ssh://wenjin@rpi5/run/rex/server.sock",
-      "label": "rpi5"
+      "endpoint": "ssh://wenjin@nixos-rpi5/run/rex/server.sock",
+      "label": "nixos-rpi5"
     },
     {
       "collapsed": false,

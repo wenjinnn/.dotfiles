@@ -134,7 +134,6 @@ in
     nvme-cli
   ];
 
-
   # Use the Raspberry Pi kernel package provided by nixos-raspberrypi.
   boot.kernelPackages = lib.mkForce (
     inputs.nixos-raspberrypi.packages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_rpi5
@@ -669,7 +668,7 @@ in
     "a+ /home/wenjin/Videos - - - - u:aria2:--x"
   ];
 
-  networking.hostName = "rpi${config.boot.loader.raspberry-pi.variant}";
+  networking.hostName = "nixos-rpi5";
 
   boot.loader.raspberry-pi.bootloader = "kernel";
 }
