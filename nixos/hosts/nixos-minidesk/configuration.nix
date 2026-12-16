@@ -94,14 +94,7 @@ in
         publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUF0cHNWMnpDNzBmV1JkdmFGcDhUVXRMNUx2TEN1eC9xbWZsMjRKUkVkRWogcm9vdEBuaXhvcy1pbnN0YWxsZXIK";
       }
     ];
-    settings = {
-      builders-use-substitutes = true;
-      # Prefer store paths already built on the nearby NixOS peers.
-      substituters = [
-        "ssh://wenjin@nixos?priority=0&trusted=true"
-        "ssh://wenjin@nixos-wsl?priority=0&trusted=true"
-      ];
-    };
+    settings.builders-use-substitutes = true;
   };
 
   # Match the nixos host: use QEMU user-mode emulation to build AArch64 packages for RPi5.

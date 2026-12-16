@@ -177,10 +177,5 @@ in
     fi
   '';
 
-  nix.settings.substituters = [
-    "ssh://wenjin@nixos-minidesk?priority=0&trusted=true"
-    "ssh://wenjin@nixos-wsl?priority=0&trusted=true"
-  ];
-
   networking.hostName = "nixos";
 }
