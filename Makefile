@@ -15,7 +15,7 @@ home:
 	nix copy --to "ssh://$(SSH_TARGET)" "$$generation"; \
 	ssh "$(SSH_TARGET)" "mkdir -p ~/.local/state/nix/profiles && nix-env --profile ~/.local/state/nix/profiles/home-manager --set '$$generation' && HOME_MANAGER_BACKUP_EXT=backup '$$generation/activate' --driver-version 1"
 system:
-	$(SUDO) nixos-rebuild switch --flake .#$(HOSTNAME) --target-host $(SSH_TARGET) --elevate=sudo --keep-going
+	$(SUDO) nixos-rebuild switch --flake .#$(HOSTNAME) --target-host $(SSH_TARGET) --sudo --keep-going --no-reexec
 else
 all:
 	$(SUDO) nixos-rebuild switch --flake .#$(HOSTNAME) --keep-going && home-manager switch --flake .#$(USER)@$(HOSTNAME) -b backup --keep-going
