@@ -163,7 +163,8 @@ let
       mouse = {
         accel_profile = "flat";
         sensitivity = 0.0;
-        scroll_wheel_step = 60;
+        # Umbriel 1.0 uses a multiplier rather than an absolute wheel step.
+        scroll_factor = 1.0;
       };
       tablet.enabled = true;
       cursor = {
