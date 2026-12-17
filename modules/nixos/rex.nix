@@ -1,5 +1,4 @@
 {
-  config,
   me,
   outputs,
   pkgs,
@@ -18,11 +17,6 @@ in
     enable = true;
     package = pkgs.rex;
     user = me.username;
-    tailscale = {
-      enable = true;
-      hostname = "${config.networking.hostName}-rex";
-      controlUrl = "https://hs.${me.domain}";
-    };
   };
   users.users.${me.username}.extraGroups = [ "rex" ];
   environment.sessionVariables.REX_SERVER = "unix:///run/rex/server.sock";
