@@ -24,6 +24,21 @@
           gst-plugins-bad
         ]);
     });
+    headscale = prev.headscale.overrideAttrs (_old: rec {
+      version = "0.29.8-unstable-2026-12-17";
+      src = final.fetchFromGitHub {
+        owner = "juanfont";
+        repo = "headscale";
+        rev = "332a37e824eb9cad1e940143f4ce28b9452d1ee5";
+        hash = "sha256-rPcvIRXvpEbKHEhxP9Xv0LRMCuvVMzinDSpT0yr1N7c=";
+      };
+      vendorHash = "sha256-inCnwnPkvoMtT0TPX4IHOItL6ndio2N+UtZ2Ik2kxtk=";
+      postPatch = ''
+        substituteInPlace hscontrol/types/version.go \
+          --replace-fail 'Version:   "dev"' 'Version:   "${version}"' \
+          --replace-fail 'Commit:    "unknown"' 'Commit:    "332a37e824eb9cad1e940143f4ce28b9452d1ee5"'
+      '';
+    });
     niri = prev.niri.overrideAttrs (
       finalAttrs: prevAttrs: {
         src = final.fetchFromGitHub {
