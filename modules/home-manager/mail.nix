@@ -56,6 +56,12 @@ let
       ${pkgs.libnotify}/bin/notify-send "New mail ($new_count messages):" "$account"
     fi
   '';
+  open_html = pkgs.writeShellScript "open_html" ''
+    if [[ -n "''${REX_BLOCK:-}" ]]; then
+      exec ${lib.getExe pkgs.rex} open "$1"
+    fi
+    exec ${pkgs.xdg-utils}/bin/xdg-open "$1"
+  '';
 in
 {
   home.file = {
@@ -416,7 +422,7 @@ in
       application/x-gunzip; xdg-open %s
       application/x-tar-gz; xdg-open %s
 
-      text/html; xdg-open %s ; nametemplate=%s.html
+      text/html; ${open_html} "%s" ; nametemplate=%s.html
       text/plain; $EDITOR %s ; needsterminal
     '';
   };
