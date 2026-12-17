@@ -4,8 +4,12 @@
   lib,
   config,
   pkgs,
+  hostName ? null,
   ...
 }:
+let
+  isWsl = hostName == "nixos-wsl";
+in
 {
   # rime sync dir link to rclone dir
   xdg.dataFile = {
@@ -14,14 +18,18 @@
     };
   };
   home.sessionVariables = {
-    QT_IM_MODULE = "fcitx5";
+    QT_IM_MODULE = "fcitx";
+  }
+  // lib.optionalAttrs isWsl {
+    INPUT_METHOD = "fcitx";
   };
   # fcitx5
   i18n.inputMethod = {
     type = "fcitx5";
     enable = true;
     fcitx5 = {
-      waylandFrontend = true;
+      waylandFrontend = !isWsl;
+      systemd.enable = !isWsl;
       addons = with pkgs; [
         (fcitx5-rime.override {
           rimeDataPkgs = [
@@ -53,8 +61,9 @@
           Behavior = {
             ActiveByDefault = false;
           };
+          # Windows reserves Win+Space, so use Ctrl+Space under WSLg.
           "Hotkey/TriggerKeys" = {
-            "0" = "Super+space";
+            "0" = if isWsl then "Control+space" else "Super+space";
           };
           "Hotkey/AltTriggerKeys" = {
             "0" = "Shift_L";
@@ -66,7 +75,7 @@
             "0" = "Tab";
           };
           "Hotkey/EnumerateGroupForwardKeys" = {
-            "0" = "Super+space";
+            "0" = if isWsl then "Control+space" else "Super+space";
           };
           "Hotkey/EnumerateGroupBackwardKeys" = {
             "0" = "Shift+Super+space";
@@ -87,5 +96,29 @@
       };
 
     };
+  };
+
+  programs.bash.bashrcExtra = lib.mkIf isWsl ''
+    export INPUT_METHOD=fcitx GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx
+    export SDL_IM_MODULE=fcitx GLFW_IM_MODULE=ibus
+    unset WAYLAND_DISPLAY
+  '';
+  programs.zsh.envExtra = lib.mkIf isWsl ''
+    export INPUT_METHOD=fcitx GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx
+    export SDL_IM_MODULE=fcitx GLFW_IM_MODULE=ibus
+    unset WAYLAND_DISPLAY
+  '';
+
+  systemd.user.services.fcitx5-daemon = lib.mkIf isWsl {
+    Unit = {
+      Description = "Fcitx5 input method for WSLg";
+      After = [ "dbus.service" ];
+    };
+    Service = {
+      ExecStart = "${config.i18n.inputMethod.package}/bin/fcitx5 --disable=waylandim --disable=wayland";
+      Environment = [ "DISPLAY=:0" ];
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "default.target" ];
   };
 }

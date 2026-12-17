@@ -61,6 +61,7 @@
 
   wsl = {
     enable = true;
+    wslConf.network.generateResolvConf = false;
     defaultUser = "${me.username}";
     startMenuLaunchers = true;
     useWindowsDriver = true;
