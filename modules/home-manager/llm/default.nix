@@ -142,45 +142,11 @@ in
     source = pi-subagents-typebox;
   };
 
-  home.activation.herdrPiIntegration = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    ${lib.getExe config.programs.herdr.package} integration install pi
-  '';
-
   programs =
     let
       sops-exec-env = "${lib.getExe pkgs.sops} exec-env ${config.home.sessionVariables.SOPS_SECRETS}";
     in
     {
-      herdr = {
-        enable = true;
-        settings = {
-          onboarding = false;
-          theme = {
-            name = "gruvbox";
-            auto_switch = false;
-          };
-          ui.toast.delivery = "terminal";
-          keys = {
-            prefix = "alt+space";
-            open_worktree = "prefix+t";
-            remove_worktree = "prefix+ctrl+t";
-            previous_workspace = "prefix+up";
-            next_workspace = "prefix+down";
-            previous_agent = "prefix+left";
-            next_agent = "prefix+right";
-            focus_agent = "prefix+ctrl+1..9";
-            move_tab_previous = "prefix+ctrl+left";
-            move_tab_next = "prefix+ctrl+right";
-            switch_workspace = "prefix+shift+1..9";
-            clear_pane = "prefix+ctrl+k";
-            last_pane = "prefix+semicolon";
-            resize_pane_left = "prefix+shift+h";
-            resize_pane_down = "prefix+shift+j";
-            resize_pane_up = "prefix+shift+k";
-            resize_pane_right = "prefix+shift+l";
-          };
-        };
-      };
       bash = {
         shellAliases = {
           gemini = ''
