@@ -41,7 +41,16 @@ let
 
     dynamic="$("$jq" -c 'if type == "object" then . else error("workspace settings must be an object") end' "$target")"
     static="$(cat ${lib.escapeShellArg settingsFile})"
-    merged="$("$jq" -n --argjson dynamic "$dynamic" --argjson static "$static" '$dynamic * $static')"
+    merged="$("$jq" -n --argjson dynamic "$dynamic" --argjson static "$static" '
+      def deepmerge(left; right):
+        if (left | type) == "object" and (right | type) == "object" then
+          reduce (right | keys_unsorted[]) as $key
+            (left; .[$key] = deepmerge(.[$key]; right[$key]))
+        else
+          right
+        end;
+      deepmerge($dynamic; $static)
+    ')"
     tmp="$(mktemp "$directory/.workspace.json.XXXXXX")"
     printf '%s\n' "$merged" > "$tmp"
     chmod 600 "$tmp"
@@ -93,6 +102,7 @@ in
                 endpoint = "ssh://${config.home.username}@nixos-minidesk/run/rex/server.sock";
               }
             ];
+        terminal.font.line_height = -20;
       };
       description = ''
         Nix-managed fields merged into Rex Rune's workspace.json. Nix values take
