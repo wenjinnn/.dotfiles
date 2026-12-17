@@ -7,7 +7,7 @@
   nodejs-slim,
 }:
 let
-  version = "0.0.34";
+  version = "0.0.36";
 in
 buildNpmPackage rec {
   pname = "pi-acp";
@@ -17,10 +17,10 @@ buildNpmPackage rec {
     owner = "svkozak";
     repo = "pi-acp";
     rev = "v${version}";
-    hash = "sha256-QRwxOtTZOY+Np3PkAoy2o2PrUzEqjItM/372sCPlSMo=";
+    hash = "sha256-a/96CITPWY0EablzibxhbD3H4QYusWFBbo1nSz0YZKs=";
   };
 
-  npmDepsHash = "sha256-BvLNtFfp1cMVjzWcMRSdhTqiJrTfbFoUbWkkPW9200o=";
+  npmDepsHash = "sha256-15pACGGJYxTnlfsfsWmKh7gNx5wHyNSWYNXRIfruthw=";
 
   nativeBuildInputs = [ makeWrapper ];
   buildInputs = [ nodejs ];
