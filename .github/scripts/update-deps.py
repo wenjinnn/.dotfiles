@@ -4,7 +4,6 @@
 Tracks every pinned dependency:
 * commit-pinned skill repos in modules/home-manager/llm/default.nix
 * commit-pinned repos in modules/home-manager/de.nix
-* tag-pinned GitHub packages (pkgs/pi-acp/package.nix)
 * TypeBox, tracked from the npm registry's latest dist-tag
 * DBX and Rex Rune's latest GitHub releases, reported for manual refresh because
   they also pin coordinated dependency or architecture-specific hashes
@@ -118,8 +117,6 @@ REPOS = [
         "commit",
         "",
     ),
-    # pi-acp is tagged (rev = "v${version}"): track the latest release tag
-    ("pkgs/pi-acp/package.nix", "svkozak", "pi-acp", "hash", "tag", "v", "github"),
     # TypeBox's pinned Nix tarball follows the npm registry's latest dist-tag.
     (
         "modules/home-manager/llm/default.nix",

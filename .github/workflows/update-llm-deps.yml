@@ -58,8 +58,7 @@ jobs:
             Automated weekly updates of pinned GitHub, npm, and TypeBox
             dependencies
             (`modules/home-manager/llm/default.nix`,
-            `modules/home-manager/de.nix`,
-            `pkgs/pi-acp/package.nix`).
+            `modules/home-manager/de.nix`).
 
             **Updated repos:** ${{ steps.check.outputs.repos }}
 
