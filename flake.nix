@@ -115,9 +115,26 @@
       };
     in
     {
-      # Your custom packages
-      # Accessible through 'nix build', 'nix shell', etc
-      packages = forAllSystems (system: import ./pkgs nixpkgs.legacyPackages.${system});
+      # Export custom and overlay-modified packages as independent build targets.
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = import nixpkgs {
+            inherit system;
+            overlays = [
+              self.overlays.additions
+              self.overlays.modifications
+            ];
+            config.allowUnfree = true;
+          };
+          custom = import ./pkgs { inherit pkgs; };
+          # Overlays are functions, so expose their top-level results as packages.
+          modifiedNames = builtins.attrNames (
+            self.overlays.modifications pkgs nixpkgs.legacyPackages.${system}
+          );
+        in
+        custom // nixpkgs.lib.getAttrs modifiedNames pkgs
+      );
       # Formatter for your nix files, available through 'nix fmt'
       # Other options beside 'alejandra' include 'nixpkgs-fmt'
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);

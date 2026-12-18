@@ -1,0 +1,38 @@
+name: Build Custom Packages
+
+on:
+  push:
+    paths:
+      - flake.lock
+      - flake.nix
+      - pkgs/**
+      - overlays/**
+      - .github/workflows/build-custom-packages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+
+      # v31.10.6
+      - uses: >-
+          cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3
+
+      - name: Build and push packages
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${CACHIX_AUTH_TOKEN:?Add CACHIX_AUTH_TOKEN as a repository secret}"
+          nix profile install nixpkgs#cachix
+          mapfile -t targets < <(
+            nix eval --json .#packages.x86_64-linux --apply builtins.attrNames |
+              jq -r '.[] | ".#packages.x86_64-linux.\(.)"'
+          )
+          nix build --no-link --print-out-paths "${targets[@]}" |
+            cachix push wenjinnn
