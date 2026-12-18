@@ -3,7 +3,7 @@
 
 Tracks every pinned dependency:
 * commit-pinned skill repos in modules/home-manager/llm/default.nix
-* commit-pinned repos in modules/home-manager/de.nix
+* commit-pinned repos in modules/home-manager/easyeffects.nix
 * TypeBox, tracked from the npm registry's latest dist-tag
 * DBX, Rex Rune, and Rex Server releases, with their coordinated hashes refreshed
   and the updated packages built before opening a pull request

@@ -72,7 +72,6 @@ jobs:
             Automated weekly updates of pinned GitHub, npm, TypeBox, DBX,
             Rex Rune, and Rex Server versions and hashes
             (`modules/home-manager/llm/default.nix`,
-            `modules/home-manager/de.nix`,
             `modules/home-manager/easyeffects.nix`).
 
             **Updated repos:** ${{ steps.check.outputs.repos }}
