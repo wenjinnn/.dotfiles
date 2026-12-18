@@ -22,6 +22,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Test updater helpers
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+
       # v31.10.6
       - uses: >-
           cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3
@@ -44,6 +47,17 @@ jobs:
           set -euo pipefail
           python3 .github/scripts/update-deps.py
 
+      - name: Build updated release packages
+        if: steps.check.outputs.release_packages != ''
+        env:
+          RELEASE_PACKAGES: ${{ steps.check.outputs.release_packages }}
+        run: |
+          set -euo pipefail
+          for package in $RELEASE_PACKAGES; do
+            target=".#packages.x86_64-linux.${package}"
+            nix --accept-flake-config build --no-link "$target"
+          done
+
       - name: Create Pull Request
         if: steps.check.outputs.updated == 'true'
         # v8.0.0
@@ -55,13 +69,16 @@ jobs:
           delete-branch: true
           title: "chore: update pinned dependencies"
           body: |
-            Automated weekly updates of pinned GitHub, npm, and TypeBox
-            dependencies
+            Automated weekly updates of pinned GitHub, npm, TypeBox, DBX,
+            Rex Rune, and Rex Server versions and hashes
             (`modules/home-manager/llm/default.nix`,
-            `modules/home-manager/de.nix`,
+            `modules/home-manager/easyeffects.nix`,
             `pkgs/pi-acp/package.nix`).
 
             **Updated repos:** ${{ steps.check.outputs.repos }}
+
+            **Built release packages:**
+            ${{ steps.check.outputs.release_packages }}
 
             ${{ steps.check.outputs.warnings && '**Warnings:**' || '' }}
             ${{ steps.check.outputs.warnings }}
