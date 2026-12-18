@@ -39,12 +39,12 @@
 
 let
   pname = "dbx";
-  version = "0.6.65";
+  version = "0.6.83";
   src = fetchFromGitHub {
     owner = "t8y2";
     repo = "dbx";
-    rev = "8e080e9717c08c7e6a3c08ae1fbf34f1847ff034";
-    hash = "sha256-e8o79zQhM+Fyb1cfauYb9BMaJeaNu+IEJIwhLkrjm/M=";
+    rev = "feab235405d6163063bef831c8b0c7a5fb35e3d7";
+    hash = "sha256-nm0KmmTNA5BrDVBnrxK+ySaxILU/Jf7a1EquaZw7epA=";
   };
   pnpm = pnpm_10;
   pnpmDeps = fetchPnpmDeps {
@@ -55,7 +55,7 @@ let
       pnpm
       ;
     fetcherVersion = 4;
-    hash = "sha256-pMa7AX2g0zLlOviY6neTZBMki4JRMR4ffl9NMIf3uSo=";
+    hash = "sha256-hQyJQvIhZ7XsX4kOWvfbLbNJ0GM5IwMs338WRO6H1LM=";
   };
   desktopItem = makeDesktopItem {
     name = "dbx";
@@ -93,7 +93,7 @@ rustPlatform.buildRustPackage {
     src
     pnpmDeps
     ;
-  cargoHash = "sha256-qivYZqXBPNh8Dhylk9keIW32dLUI516bAWjV0fKHnNM=";
+  cargoHash = "sha256-H3QjLFP8XHm1b1OhliL6tdqOsewuDQONQz031hKLFKs=";
   doCheck = false;
   CARGO_PROFILE_RELEASE_LTO = "false";
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
