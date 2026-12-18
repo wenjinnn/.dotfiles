@@ -77,12 +77,15 @@ in
     userSettings = mkOption {
       inherit (jsonFormat) type;
       default = {
+        chrome_theme = "gruvbox_dark";
+        dark_chrome_theme = "gruvbox_dark";
         hosts =
           map
             (host: {
               collapsed = false;
               endpoint = if hostName == host.name then "unix:///run/rex/server.sock" else host.endpoint;
               label = host.name;
+              remote_control = true;
             })
             [
               {
@@ -102,7 +105,109 @@ in
                 endpoint = "ssh://${config.home.username}@nixos-minidesk/run/rex/server.sock";
               }
             ];
+        interface.pane_padding_vertical = 3.0;
+        recorded_shortcuts = [
+          {
+            action = "client.tab.next";
+            keys = [ "ctrl+pagedown" ];
+            remove = true;
+          }
+          {
+            action = "client.tab.previous";
+            keys = [ "ctrl+pageup" ];
+            remove = true;
+          }
+          {
+            action = "pane.split";
+            args.direction = "right";
+            keys = [ "ctrl+shift+d" ];
+            remove = true;
+          }
+          {
+            action = "pane.split";
+            args.direction = "right";
+            keys = [ "ctrl+shift+\\" ];
+          }
+          {
+            action = "pane.split";
+            args.direction = "down";
+            keys = [ "ctrl+alt+d" ];
+            remove = true;
+          }
+          {
+            action = "pane.split";
+            args.direction = "down";
+            keys = [ "ctrl+shift+-" ];
+          }
+          {
+            action = "pane.focus";
+            args.direction = "right";
+            keys = [ "ctrl+alt+right" ];
+            remove = true;
+          }
+          {
+            action = "pane.focus";
+            args.direction = "up";
+            keys = [ "ctrl+alt+up" ];
+            remove = true;
+          }
+          {
+            action = "pane.focus";
+            args.direction = "down";
+            keys = [ "ctrl+alt+down" ];
+            remove = true;
+          }
+          {
+            action = "pane.focus";
+            args.direction = "left";
+            keys = [ "ctrl+alt+left" ];
+            remove = true;
+          }
+          {
+            action = "pane.scroll";
+            args.lines = -20;
+            keys = [ "shift+pageup" ];
+            remove = true;
+          }
+          {
+            action = "pane.scroll";
+            args.lines = -20;
+            keys = [ "ctrl+alt+u" ];
+          }
+          {
+            action = "pane.scroll";
+            args.lines = 20;
+            keys = [ "shift+pagedown" ];
+            remove = true;
+          }
+          {
+            action = "pane.scroll";
+            args.lines = 20;
+            keys = [ "ctrl+alt+d" ];
+          }
+          {
+            action = "pane.focus";
+            args.direction = "left";
+            keys = [ "ctrl+shift+h" ];
+          }
+          {
+            action = "pane.focus";
+            args.direction = "right";
+            keys = [ "ctrl+shift+l" ];
+          }
+          {
+            action = "pane.focus";
+            args.direction = "up";
+            keys = [ "ctrl+shift+k" ];
+          }
+          {
+            action = "pane.focus";
+            args.direction = "down";
+            keys = [ "ctrl+shift+j" ];
+          }
+        ];
         terminal.font.line_height = -20;
+        terminal_theme = "follow_chrome";
       };
       description = ''
         Nix-managed fields merged into Rex Rune's workspace.json. Nix values take

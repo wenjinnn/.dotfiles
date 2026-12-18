@@ -25,7 +25,7 @@
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "minuet-ai.nvim": {
-      "rev": "cf9364bf6ad6168d21227d15ca2d6dd578895eec",
+      "rev": "3f925afd14575322af5ac48eb3039e294d153807",
       "src": "https://github.com/milanglacier/minuet-ai.nvim"
     },
     "neogen": {

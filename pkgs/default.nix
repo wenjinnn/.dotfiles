@@ -9,7 +9,6 @@
   wallpaper-get = pkgs.callPackage ./wallpaper-get { };
   wallpaper-switch = pkgs.callPackage ./wallpaper-switch { };
   fhs = pkgs.callPackage ./fhs { };
-  rofi-screenshot-wayland = pkgs.callPackage ./rofi-screenshot-wayland { };
   qmd = pkgs.callPackage ./qmd { };
   dbx = pkgs.callPackage ./dbx { };
   oh-my-pi = pkgs.callPackage ./oh-my-pi/package.nix { };

@@ -90,6 +90,12 @@ stdenvNoCC.mkDerivation {
     patchelf --set-interpreter "$(cat ${stdenv.cc}/nix-support/dynamic-linker)" "$bin"
 
     wrapProgram "$bin" \
+      --run 'if [ -d /mnt/wslg ]; then
+        export INPUT_METHOD=fcitx GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx
+        export SDL_IM_MODULE=fcitx GLFW_IM_MODULE=ibus
+        export DISPLAY="''${DISPLAY:-:0}"
+        unset WAYLAND_DISPLAY
+      fi' \
       --set REX_RUNE_CHANNEL nix \
       --prefix PATH : ${lib.makeBinPath [ fontconfig ]} \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibraries}
