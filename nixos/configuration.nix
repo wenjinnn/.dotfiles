@@ -17,7 +17,7 @@
     docker
     ollama
     mihomo
-    # cachix
+    cachix
     tailscale
     fonts
 
@@ -176,7 +176,6 @@
       pciutils
       vulkan-tools
       home-manager
-      cachix
       nixos-generators
       # to run nixos-anywhere store and kexec locally:
       # nix build .#nixosConfigurations.my-server.config.system.build.toplevel -o result-nixos

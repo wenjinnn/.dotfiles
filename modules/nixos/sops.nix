@@ -21,7 +21,6 @@
       NEXTCLOUD_ADMIN_PASS = { };
       NEXTCLOUD_DB_PASS = { };
       K3S_TOKEN = { };
-      CACHIX_TOKEN = { };
       MIMO_API_KEY = { };
       TELEGRAM_BOT_TOKEN = { };
       TELEGRAM_ALLOWED_USERS = { };
