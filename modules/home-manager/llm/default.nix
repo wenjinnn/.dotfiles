@@ -426,13 +426,11 @@ in
           "pi-permission-system" = {
             # Danger-command guardrail only: everything is allowed by
             # default; only destructive/privileged commands prompt or
-            # are blocked. Requires yoloMode = false (yoloMode auto-
-            # approves every ask-state check, i.e. no protection at all).
+            # are blocked. Auto-approve is session-scoped, not plugin config.
             # Semantics (docs/configuration.md): each command in a chain
             # is matched independently, most restrictive wins
             # (deny > ask > allow), last matching pattern wins.
             config = {
-              yoloMode = false;
               debugLog = false;
               permissionReviewLog = true;
               # Model-reviewed auto-permission (Codex-style): when a
