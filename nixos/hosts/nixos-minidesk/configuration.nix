@@ -45,7 +45,7 @@ in
     "uas"
     "sd_mod"
   ];
-  boot.kernelModules = [ "kvm-amd" ];
+  boot.kernelModules = [ "kvm-amd" "ntsync" ];
 
   services.hardware.openrgb = {
     enable = true;
