@@ -519,12 +519,6 @@ in
       - IP-CIDR,172.1.1.0/24,DIRECT,no-resolve
       - DOMAIN-SUFFIX,${me.domain},DIRECT
       - DOMAIN-SUFFIX,open-meteo.com,DIRECT
-      - DOMAIN-SUFFIX,aws.cdn.hf.co,download
-      - DOMAIN-SUFFIX,nixos.org,download
-      - DOMAIN-SUFFIX,cachix.org,download
-      - DOMAIN-SUFFIX,missav.ai,video
-      - DOMAIN-SUFFIX,javmost.ws,video
-      - DOMAIN-SUFFIX,pornhub.com,video
       - DOMAIN,api.noctalia.dev,DIRECT
       # 若需禁用 QUIC 请取消注释 QUIC 两条规则
       # 防止 YouTube 等使用 QUIC 导致速度不佳, 禁用 443 端口 UDP 流量（不包括国内）
@@ -537,7 +531,9 @@ in
 
       - GEOSITE,category-ai-!cn,AI
       - GEOSITE,category-ai-chat-!cn,AI
-      - GEOSITE,huggingface,download
+      - GEOSITE,category-porn,video
+      - GEOSITE,huggingface,JMS
+      - GEOSITE,nixos,JMS
       - GEOSITE,reddit,JMS
       - GEOSITE,youtube,JMS
       - GEOSITE,spotify,JMS
