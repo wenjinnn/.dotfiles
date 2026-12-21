@@ -16,15 +16,15 @@
   wayland,
 }:
 let
-  version = "0.23.0";
+  version = "0.23.1";
   sources = {
     "x86_64-linux" = {
       arch = "x86_64";
-      hash = "sha256-3XlZsOUOXXYlLt/wED2R7LzgGDfGdufLYPr/W0Zi900=";
+      hash = "sha256-qLi+/YwDNOFLFScAG4VRKQ4SZ/NTApRBKk8tmPp7DDw=";
     };
     "aarch64-linux" = {
       arch = "aarch64";
-      hash = "sha256-c+iP7jMDpu6yjFgN/ixdYWh50M6a9vJnr/4xs5iA1uc=";
+      hash = "sha256-04S/EL1Vngres9tg/w4Nn3xQh0o0WYMnPe8SNcZ85hY=";
     };
   };
   source = sources.${stdenv.hostPlatform.system};
