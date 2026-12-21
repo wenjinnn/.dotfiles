@@ -536,6 +536,7 @@ in
 
       - GEOSITE,category-ai-!cn,AI
       - GEOSITE,category-ai-chat-!cn,AI
+      - GEOSITE,huggingface,download
       - GEOSITE,reddit,JMS
       - GEOSITE,youtube,JMS
       - GEOSITE,spotify,JMS
