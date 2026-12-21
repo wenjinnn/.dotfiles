@@ -519,6 +519,7 @@ in
       - IP-CIDR,172.1.1.0/24,DIRECT,no-resolve
       - DOMAIN-SUFFIX,${me.domain},DIRECT
       - DOMAIN-SUFFIX,open-meteo.com,DIRECT
+      - DOMAIN-SUFFIX,aws.cdn.hf.co,download
       - DOMAIN-SUFFIX,nixos.org,download
       - DOMAIN-SUFFIX,cachix.org,download
       - DOMAIN-SUFFIX,missav.ai,video
