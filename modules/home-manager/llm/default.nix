@@ -313,7 +313,8 @@ in
         package = pkgs.writeShellScriptBin "pi" ''
           export JDTLS_PATH="${pkgs.jdtls-pi-lens}/bin/jdtls-pi-lens"
           export PI_LENS_LOMBOK_JAR="${pkgs.lombok}/share/java/lombok.jar"
-          export LD_LIBRARY_PATH="${pkgs.icu}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export LD_LIBRARY_PATH="${pkgs.alsa-lib}/lib:${pkgs.icu}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export PI_VOICE_FFMPEG_PATH="${pkgs.ffmpeg}/bin/ffmpeg"
 
           exec "${pkgs.pi-coding-agent}/bin/pi" "$@"
         '';
@@ -406,6 +407,7 @@ in
             "npm:pi-web-access"
             "npm:context-mode"
             "npm:pi-memory"
+            "npm:@earendil-works/pi-voice"
             "npm:@narumitw/pi-goal"
             "npm:@narumitw/pi-usage"
             "npm:@dietrichgebert/ponytail"
@@ -571,6 +573,24 @@ in
           "app.session.togglePath" = [ "ctrl+alt+l" ];
           "app.session.toggleNamedFilter" = [ "ctrl+shift+n" ];
           "app.models.toggleProvider" = [ "ctrl+alt+v" ];
+        };
+        files."mcp.json" = {
+          path = "${config.home.homeDirectory}/.pi/agent/mcp.json";
+          mode = "copy";
+          text = builtins.toJSON {
+            "$schema" = "https://pi.dev/schemas/mcp.schema.json";
+            mcpServers.speech = {
+              command = "${pkgs.pi-piper-tts-mcp}/bin/pi-piper-tts-mcp";
+              args = [ ];
+              env = {
+                PI_PIPER_MODEL_DIR = "${config.home.homeDirectory}/.local/share/pi-tts/models";
+                PI_PIPER_OUTPUT_DIR = "${config.home.homeDirectory}/.local/share/pi-tts/output";
+              };
+              description = "Local Mandarin Piper text-to-speech; synthesize and play speech.";
+              exposure = "direct";
+              timeout = 600;
+            };
+          };
         };
       };
     };
