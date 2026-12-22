@@ -17,6 +17,7 @@
   bluetooth = import ./bluetooth.nix;
   waydroid = import ./waydroid.nix;
   ollama = import ./ollama.nix;
+  strata = import ./strata.nix;
   mihomo = import ./mihomo.nix;
   sops = import ./sops.nix;
   mail = import ./mail.nix;

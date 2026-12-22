@@ -29,6 +29,7 @@ in
     bluetooth
     firewall
     systemd-boot
+    strata
     rex
     (k3s {
       serverAddr = "https://nixos.ts.wenjin.me:6443";
@@ -45,7 +46,10 @@ in
     "uas"
     "sd_mod"
   ];
-  boot.kernelModules = [ "kvm-amd" "ntsync" ];
+  boot.kernelModules = [
+    "kvm-amd"
+    "ntsync"
+  ];
 
   services.hardware.openrgb = {
     enable = true;
@@ -115,4 +119,5 @@ in
   virtualisation.docker.enable = lib.mkForce false;
   virtualisation.docker.rootless.enable = lib.mkForce false;
   services.ollama.enable = lib.mkForce false;
+
 }

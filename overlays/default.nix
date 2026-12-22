@@ -39,6 +39,15 @@
           --replace-fail 'Commit:    "unknown"' 'Commit:    "332a37e824eb9cad1e940143f4ce28b9452d1ee5"'
       '';
     });
+    strata-cli = prev.strata-cli.overrideAttrs (_old: rec {
+      version = "0.2.36";
+      src = final.fetchFromGitHub {
+        owner = "Niko1221";
+        repo = "Strata";
+        tag = "v${version}";
+        hash = "sha256-pi3KbimIyZuJGnxBF58aJnhQDvUOzg6slxyRT4AvAAI=";
+      };
+    });
     niri = prev.niri.overrideAttrs (
       finalAttrs: prevAttrs: {
         src = final.fetchFromGitHub {
