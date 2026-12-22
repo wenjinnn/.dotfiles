@@ -79,7 +79,7 @@ in
               "gpu"
               "cpu"
             ];
-            default = "no";
+            default = "cpu";
             description = "Vision mode passed to Strata's installer.";
           };
 
@@ -101,8 +101,8 @@ in
 
           host = lib.mkOption {
             type = lib.types.str;
-            default = "127.0.0.1";
-            description = "Address on which the local model API listens.";
+            default = "0.0.0.0";
+            description = "Bind address; the NixOS firewall allows the API only through tailscale0.";
           };
 
           port = lib.mkOption {
@@ -129,6 +129,7 @@ in
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ cfg.package ];
+    networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ settings.port ];
 
     systemd.services.strata = {
       description = "Strata local model server";

@@ -343,6 +343,31 @@ in
             openrouter = {
               apiKey = "!${sops-exec-env} 'echo -n $OPENROUTER_API_KEY'";
             };
+            strata = {
+              name = "Strata local";
+              baseUrl = "http://nixos-minidesk.ts.wenjin.me:8080/v1";
+              api = "openai-completions";
+              apiKey = "strata";
+              models = [
+                {
+                  id = "qwen4-35b-a3b-gsq-rco-iq2_s-abliterated";
+                  name = "Qwen4 35B A3B (Strata)";
+                  reasoning = true;
+                  input = [
+                    "text"
+                    "image"
+                  ];
+                  cost = {
+                    input = 0;
+                    output = 0;
+                    cacheRead = 0;
+                    cacheWrite = 0;
+                  };
+                  contextWindow = 262144;
+                  maxTokens = 8192;
+                }
+              ];
+            };
           };
         };
         settings = {
