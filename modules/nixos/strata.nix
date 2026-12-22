@@ -11,7 +11,41 @@ let
   home = config.users.users.${cfg.user}.home;
   xdgDataHome = "${home}/.local/share";
   strata = lib.getExe cfg.package;
+  strataPython = pkgs.python3.withPackages (
+    ps: with ps; [
+      jinja2
+      numpy
+      pillow
+      psutil
+      pyyaml
+      regex
+      requests
+      textual
+      tqdm
+      truststore
+      zstandard
+    ]
+  );
+  setup = "${cfg.package}/${pkgs.python3.sitePackages}/setup.py";
   profile = "${settings.installDir}/strata-${settings.family}-${lib.toLower settings.model}.json";
+  imageRuntimeDir = "${settings.installDir}/runtime/${builtins.baseNameOf (toString cfg.package)}";
+  rocmImageSdk = pkgs.symlinkJoin {
+    name = "strata-rocm-image-sdk";
+    paths = with pkgs.rocmPackages; [
+      clr
+      hipblas
+      hipblas-common
+      hipblaslt
+      hipcc
+      llvm.rocm-toolchain
+      rocblas
+      rocm-comgr
+      rocm-core
+      rocm-device-libs
+      rocm-runtime
+    ];
+    ignoreCollisions = true;
+  };
 in
 {
   options.services.strata = {
@@ -93,6 +127,50 @@ in
             description = "Multi-token prediction mode.";
           };
 
+          imageBackend = lib.mkOption {
+            type = lib.types.enum [
+              "cuda"
+              "hip"
+              "vulkan"
+              "cpu"
+            ];
+            default = "hip";
+            description = "Backend for Strata's optional image-generation engine.";
+          };
+
+          imageArch = lib.mkOption {
+            type = lib.types.str;
+            default = "gfx1101";
+            description = "GPU architecture used to compile Strata's HIP image engine.";
+          };
+
+          imageQuant = lib.mkOption {
+            type = lib.types.enum [
+              "Q4_K_M"
+              "Q6_K"
+              "Q8_0"
+            ];
+            default = "Q6_K";
+            description = "Quantization for Qwen-Image-2.1-Turbo.";
+          };
+
+          imageGpuPolicy = lib.mkOption {
+            type = lib.types.enum [
+              "auto"
+              "keep"
+              "shrink"
+              "unload"
+            ];
+            default = "unload";
+            description = "How Strata frees GPU memory for image-generation jobs.";
+          };
+
+          imageMaxSide = lib.mkOption {
+            type = lib.types.ints.positive;
+            default = 1024;
+            description = "Maximum width or height for generated images.";
+          };
+
           idleUnloadSeconds = lib.mkOption {
             type = lib.types.ints.unsigned;
             default = 300;
@@ -136,14 +214,40 @@ in
       wantedBy = [ "multi-user.target" ];
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
+      path = [
+        pkgs.bash
+        pkgs.cmake
+        pkgs.ninja
+        pkgs.stdenv.cc
+        rocmImageSdk
+      ];
       environment = {
         HOME = home;
+        ROCM_PATH = toString rocmImageSdk;
+        STRATA_ALLOWED_HOSTS = "nixos-minidesk.ts.wenjin.me";
         XDG_DATA_HOME = xdgDataHome;
       };
       preStart = ''
         set -eu
-        ${strata} install -- --yes --no-start --family ${settings.family} --model ${settings.model} --context ${toString settings.context} --vision ${settings.vision} --mtp ${settings.mtp} --parallel ${toString settings.parallel} --backend ${settings.backend} --data-dir ${settings.dataDir}
-        ${pkgs.jq}/bin/jq --argjson seconds ${toString settings.idleUnloadSeconds} '.idle_unload_s = $seconds' ${lib.escapeShellArg profile} > ${lib.escapeShellArg "${profile}.tmp"}
+        PYTHONNOUSERSITE=1 STRATA_CONTROL_INSTALL=1 STRATA_INSTALL_DIR=${lib.escapeShellArg settings.installDir} \
+          ${strataPython}/bin/python3 ${lib.escapeShellArg setup} --setup --yes --no-start \
+          --family ${settings.family} --model ${settings.model} --context ${toString settings.context} \
+          --vision ${settings.vision} --mtp ${settings.mtp} --parallel ${toString settings.parallel} \
+          --backend ${settings.backend} --data-dir ${settings.dataDir}
+        if [ ! -f ${lib.escapeShellArg "${imageRuntimeDir}/.nix-source"} ]; then
+          rm -rf ${lib.escapeShellArg imageRuntimeDir}
+          mkdir -p ${lib.escapeShellArg imageRuntimeDir}
+          cp -r --no-preserve=mode,ownership ${lib.escapeShellArg "${cfg.package}/${pkgs.python3.sitePackages}/."} ${lib.escapeShellArg imageRuntimeDir}
+          printf '%s\n' ${lib.escapeShellArg (toString cfg.package)} > ${lib.escapeShellArg "${imageRuntimeDir}/.nix-source"}
+        fi
+        PYTHONNOUSERSITE=1 ${strataPython}/bin/python3 \
+          ${lib.escapeShellArg "${imageRuntimeDir}/tools/image/install.py"} \
+          --config ${lib.escapeShellArg profile} --backend ${settings.imageBackend} --arch ${settings.imageArch} \
+          --quant ${settings.imageQuant} --gpu-policy ${settings.imageGpuPolicy} \
+          --models-dir ${lib.escapeShellArg "${settings.dataDir}/models"} --yes
+        ${pkgs.jq}/bin/jq --argjson seconds ${toString settings.idleUnloadSeconds} --argjson maxSide ${toString settings.imageMaxSide} \
+          '.idle_unload_s = $seconds | .images.max_side = $maxSide | .images.max_n = 1' \
+          ${lib.escapeShellArg profile} > ${lib.escapeShellArg "${profile}.tmp"}
         mv ${lib.escapeShellArg "${profile}.tmp"} ${lib.escapeShellArg profile}
       '';
       serviceConfig = {

@@ -39,7 +39,7 @@
           --replace-fail 'Commit:    "unknown"' 'Commit:    "332a37e824eb9cad1e940143f4ce28b9452d1ee5"'
       '';
     });
-    strata-cli = prev.strata-cli.overrideAttrs (_old: rec {
+    strata-cli = prev.strata-cli.overrideAttrs (old: rec {
       version = "0.2.36";
       src = final.fetchFromGitHub {
         owner = "Niko1221";
@@ -47,6 +47,11 @@
         tag = "v${version}";
         hash = "sha256-pi3KbimIyZuJGnxBF58aJnhQDvUOzg6slxyRT4AvAAI=";
       };
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace terminal/tools/image/qimage.py \
+          --replace-fail "CMAKE_CXX_COMPILER={llvm / 'bin' / 'clang++'}" \
+            "CMAKE_CXX_COMPILER={shutil.which('g++') or llvm / 'bin' / 'clang++'}"
+      '';
     });
     niri = prev.niri.overrideAttrs (
       finalAttrs: prevAttrs: {
