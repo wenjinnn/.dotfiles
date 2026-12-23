@@ -27,8 +27,8 @@ let
   mattpocock-skills-src = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "665a2d04a818b88e57e5f535f958794134857c25";
-    sha256 = "sha256-XxZJxw/ZTwsyE2tGZcrIAKC0RB3VWcmFxRe2nCW5Bro=";
+    rev = "6634aff3416b6cd9cc6ac825ab68349096ff35eb";
+    sha256 = "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=";
   };
   dietrichgebert-ponytail = pkgs.fetchFromGitHub {
     owner = "DietrichGebert";
@@ -39,17 +39,17 @@ let
   ppt-master-skill-src = pkgs.fetchFromGitHub {
     owner = "hugohe3";
     repo = "ppt-master";
-    rev = "ed319aafd559e41cf7980ef70ab84ec24f68c059";
-    sha256 = "sha256-Z1iAtXVOsuXe1sZ7ERA2E0Q2toaHfDozuzKL5ZfbPm8=";
+    rev = "54e7cf09fe9ce31d82360ab84c9e54a20865c460";
+    sha256 = "sha256-4a+0xkvY7vxSELFr9qFheqOybesqjiJ3YLGnnLfXJVQ=";
   };
   ppt-master-skill = "${ppt-master-skill-src}/skills/ppt-master";
   xlsx = "${anthropic-skills}/skills/xlsx";
   pi-subagents-typebox = pkgs.stdenvNoCC.mkDerivation {
     pname = "pi-subagents-typebox";
-    version = "1.4.9";
+    version = "1.4.10";
     src = pkgs.fetchurl {
-      url = "https://registry.npmjs.org/typebox/-/typebox-1.4.9.tgz";
-      hash = "sha512-ZGAzjd4RT7qn4w1XmZ/J9tp8xM3rhBUcdJICsFcDhuGIaptSNJ8wbkvWDmi/1Q5Tt7ci41J2Zo4TWibq5F+tsw==";
+      url = "https://registry.npmjs.org/typebox/-/typebox-1.4.10.tgz";
+      hash = "sha512-J4vXsQP+0BgbTD/VXngh2nNvCYDoOUmxX86q3f3CMXDns2O5P5HNezEspzwH3pBztHDy6rFQb6X6FqoXsZocqA==";
     };
     nativeBuildInputs = [ pkgs.gnutar ];
     dontUnpack = true;
@@ -88,8 +88,8 @@ let
   claude-plugins-official = pkgs.fetchFromGitHub {
     owner = "anthropics";
     repo = "claude-plugins-official";
-    rev = "13c93bde72a6e3b1d001eab1bec73f9177f4fe1c";
-    sha256 = "sha256-MDW+Yv206NcPQ/jO11xsQpj+OQGO+kfI6ojcSKyguFQ=";
+    rev = "c9308d8f85c0dd11919e9c9620743e5246980241";
+    sha256 = "sha256-URuxIAZKCaFV7MkCvO2aEQgp2JZGwfwFx2S6+on+L1Y=";
   };
   personnal-skill = ./skills;
   # Copy a skill dir and add `disable-model-invocation: true` to its SKILL.md
