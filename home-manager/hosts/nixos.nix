@@ -36,6 +36,7 @@
     ];
 
   services.remmina.enable = true;
+  services.jellyfin-mpv-shim.enable = true;
 
   programs = {
     obs-studio = {

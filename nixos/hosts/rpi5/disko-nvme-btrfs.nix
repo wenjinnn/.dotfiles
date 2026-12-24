@@ -134,13 +134,13 @@ in
     # Preserve existing service and Samba paths while keeping media on HDD.
     # K3s, including the registry local PV, stays on the NVMe root subvolume.
     "/home/${me.username}/Videos" = {
-      device = "/mnt/data/home/${me.username}/Videos";
+      device = "/mnt/data/Videos";
       fsType = "none";
       options = [ "bind" ];
       depends = [ "/mnt/data" ];
     };
     "/home/${me.username}/Music" = {
-      device = "/mnt/data/home/${me.username}/Music";
+      device = "/mnt/data/Music";
       fsType = "none";
       options = [ "bind" ];
       depends = [ "/mnt/data" ];

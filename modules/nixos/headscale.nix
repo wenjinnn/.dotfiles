@@ -79,6 +79,11 @@
                 value = "100.64.0.1";
               }
               {
+                name = "jellyfin.${base_domain}";
+                type = "A";
+                value = "100.64.0.1";
+              }
+              {
                 name = "amule.${base_domain}";
                 type = "A";
                 value = "100.64.0.1";

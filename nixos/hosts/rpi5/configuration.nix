@@ -46,6 +46,21 @@ let
       path: "${pkgs.acl}/bin/setfacl -R -m u:syncthing:rwX -- ${lib.escapeShellArg path}"
     ) (builtins.attrNames syncthingBaseSettings.folders)}
   '';
+  jellyfinMediaParents = [ "/mnt/data" ];
+  jellyfinMediaPaths = map (directory: "/mnt/data/${directory}") [
+    "Music"
+    "Videos"
+  ];
+  jellyfinMediaAcl = pkgs.writeShellScript "jellyfin-media-acl" ''
+    set -euo pipefail
+    ${lib.concatMapStringsSep "\n" (
+      path: "${pkgs.acl}/bin/setfacl -m u:jellyfin:--x -- ${lib.escapeShellArg path}"
+    ) jellyfinMediaParents}
+    ${lib.concatMapStringsSep "\n" (path: ''
+      ${pkgs.acl}/bin/setfacl -R -m u:jellyfin:r-X -- ${lib.escapeShellArg path}
+      ${pkgs.findutils}/bin/find ${lib.escapeShellArg path} -type d -exec ${pkgs.acl}/bin/setfacl -m d:u:jellyfin:r-X -- {} +
+    '') jellyfinMediaPaths}
+  '';
 in
 {
   # You can import other NixOS modules here
@@ -113,6 +128,7 @@ in
         # use the native aarch64 package set and send them to the RPi5 builder.
         crudini = forceRpiBuilder nativeAarch64Pkgs.crudini;
         home-assistant = forceRpiBuilder nativeAarch64Pkgs.home-assistant;
+        jellyfin = forceRpiBuilder nativeAarch64Pkgs.jellyfin;
         php84 = forceRpiBuilder rpiPhp84;
         amule-daemon = forceRpiBuilder nativeAarch64Pkgs.amule-daemon;
         qbittorrent-nox = forceRpiBuilder nativeAarch64Pkgs.qbittorrent-nox;
@@ -181,6 +197,13 @@ in
   };
 
   services = {
+    # User playback policy is configured in Jellyfin: disable transcoding and
+    # conversion without re-encoding for Direct Play-only accounts.
+    jellyfin = {
+      enable = true;
+      openFirewall = false;
+      hardwareAcceleration.enable = false;
+    };
     reef-roll-filter-ble-gateway = {
       enable = true;
       mode = "timer";
@@ -260,6 +283,12 @@ in
           };
           locations."/jsonrpc" = {
             proxyPass = "http://127.0.0.1:6800/jsonrpc";
+            proxyWebsockets = true;
+          };
+        };
+        "jellyfin.ts.${me.domain}" = {
+          locations."/" = {
+            proxyPass = "http://127.0.0.1:8096";
             proxyWebsockets = true;
           };
         };
@@ -629,6 +658,21 @@ in
     # systemd-networkd.stopIfChanged = false;
     # Services that are only restarted might be not able to resolve when resolved is stopped before
     # systemd-resolved.stopIfChanged = false;
+  };
+  systemd.services.jellyfin = {
+    unitConfig.RequiresMountsFor = jellyfinMediaPaths;
+    serviceConfig.ReadOnlyPaths = jellyfinMediaPaths;
+  };
+  systemd.services.jellyfin-media-acl = {
+    description = "Grant Jellyfin read-only access to media directories";
+    before = [ "jellyfin.service" ];
+    requiredBy = [ "jellyfin.service" ];
+    unitConfig.RequiresMountsFor = jellyfinMediaParents ++ jellyfinMediaPaths;
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = jellyfinMediaAcl;
+    };
   };
   networking.interfaces = {
     end0 = {
