@@ -89,19 +89,31 @@ in
             subvolumes = {
               "/rootfs" = {
                 mountpoint = "/";
-                mountOptions = [ "noatime" ];
+                mountOptions = [
+                  "compress=zstd:1"
+                  "noatime"
+                ];
               };
               "/nix" = {
                 mountpoint = "/nix";
-                mountOptions = [ "noatime" ];
+                mountOptions = [
+                  "compress=zstd:1"
+                  "noatime"
+                ];
               };
               "/home" = {
                 mountpoint = "/home";
-                mountOptions = [ "noatime" ];
+                mountOptions = [
+                  "compress=zstd:1"
+                  "noatime"
+                ];
               };
               "/log" = {
                 mountpoint = "/var/log";
-                mountOptions = [ "noatime" ];
+                mountOptions = [
+                  "compress=zstd:1"
+                  "noatime"
+                ];
               };
             };
           };
