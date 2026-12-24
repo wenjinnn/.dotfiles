@@ -29,7 +29,7 @@ cache-packages:
 	if [ -z "$$targets" ]; then echo "No exported packages found in active system/home closures"; exit 0; fi; \
 	printf 'Caching referenced packages:%s\n' "$$targets"; \
 	paths=$$(nix build --no-link --print-out-paths $$targets); \
-	printf '%s\n' "$$paths" | CACHIX_AUTH_TOKEN="$$(cat "$$token_file")" cachix push wenjinnn
+	printf '%s\n' "$$paths" | CACHIX_AUTH_TOKEN="$$(cat "$$token_file")" cachix push --jobs 1 wenjinnn
 endif
 
 ifeq ($(REMOTE),1)
