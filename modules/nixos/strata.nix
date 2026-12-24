@@ -245,8 +245,9 @@ in
           --config ${lib.escapeShellArg profile} --backend ${settings.imageBackend} --arch ${settings.imageArch} \
           --quant ${settings.imageQuant} --gpu-policy ${settings.imageGpuPolicy} \
           --models-dir ${lib.escapeShellArg "${settings.dataDir}/models"} --yes
+        # Keep the API available while deferring model and vision engine loading until inference.
         ${pkgs.jq}/bin/jq --argjson seconds ${toString settings.idleUnloadSeconds} --argjson maxSide ${toString settings.imageMaxSide} \
-          '.idle_unload_s = $seconds | .images.max_side = $maxSide | .images.max_n = 1' \
+          '.idle_unload_s = $seconds | .lazy_load = true | .images.max_side = $maxSide | .images.max_n = 1' \
           ${lib.escapeShellArg profile} > ${lib.escapeShellArg "${profile}.tmp"}
         mv ${lib.escapeShellArg "${profile}.tmp"} ${lib.escapeShellArg profile}
       '';
