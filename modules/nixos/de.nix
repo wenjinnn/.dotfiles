@@ -44,7 +44,7 @@
     enable = true;
     settings = {
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd start-umbriel";
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --env XDG_SESSION_TYPE=wayland --cmd start-umbriel";
       };
     };
   };
