@@ -106,6 +106,7 @@ in
               }
             ];
         interface.pane_padding_vertical = 3.0;
+        pane_density = "compact";
         recorded_shortcuts = [
           {
             action = "client.tab.next";
