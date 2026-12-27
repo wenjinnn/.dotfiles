@@ -1,6 +1,4 @@
 {
-  inputs,
-  outputs,
   lib,
   config,
   pkgs,
@@ -9,6 +7,7 @@
 }:
 let
   isWsl = hostName == "nixos-wsl";
+  isMinidesk = hostName == "nixos-minidesk";
 in
 {
   # rime sync dir link to rclone dir
@@ -33,13 +32,15 @@ in
       addons = with pkgs; [
         (fcitx5-rime.override {
           rimeDataPkgs = [
+            rime-data
+          ]
+          ++ lib.optionals (!isMinidesk) [
             nur.repos.xddxdd.rime-aurora-pinyin
             nur.repos.xddxdd.rime-custom-pinyin-dictionary
             nur.repos.xddxdd.rime-dict
             nur.repos.xddxdd.rime-ice
             nur.repos.xddxdd.rime-moegirl
             nur.repos.xddxdd.rime-zhwiki
-            rime-data
           ];
         })
         fcitx5-mozc-ut
