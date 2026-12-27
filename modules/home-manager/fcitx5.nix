@@ -29,23 +29,28 @@ in
     fcitx5 = {
       waylandFrontend = !isWsl;
       systemd.enable = !isWsl;
-      addons = with pkgs; [
-        (fcitx5-rime.override {
-          rimeDataPkgs = [
-            rime-data
-          ]
-          ++ lib.optionals (!isMinidesk) [
-            nur.repos.xddxdd.rime-aurora-pinyin
-            nur.repos.xddxdd.rime-custom-pinyin-dictionary
-            nur.repos.xddxdd.rime-dict
-            nur.repos.xddxdd.rime-ice
-            nur.repos.xddxdd.rime-moegirl
-            nur.repos.xddxdd.rime-zhwiki
-          ];
-        })
-        fcitx5-mozc-ut
-        fcitx5-gtk
-      ];
+      addons =
+        with pkgs;
+        [
+          (fcitx5-rime.override {
+            rimeDataPkgs = [
+              rime-data
+            ]
+            ++ lib.optionals (!isMinidesk) [
+              nur.repos.xddxdd.rime-aurora-pinyin
+              nur.repos.xddxdd.rime-custom-pinyin-dictionary
+              nur.repos.xddxdd.rime-dict
+              nur.repos.xddxdd.rime-ice
+              nur.repos.xddxdd.rime-moegirl
+              nur.repos.xddxdd.rime-zhwiki
+            ];
+          })
+          fcitx5-mozc-ut
+          fcitx5-gtk
+        ]
+        ++ lib.optionals isMinidesk [
+          qt6Packages.fcitx5-chinese-addons
+        ];
       settings = {
         inputMethod = {
           GroupOrder."0" = "Default";
@@ -57,6 +62,9 @@ in
           "Groups/0/Items/0".Name = "keyboard-us";
           "Groups/0/Items/1".Name = "rime";
           "Groups/0/Items/2".Name = "mozc";
+        }
+        // lib.optionalAttrs isMinidesk {
+          "Groups/0/Items/3".Name = "pinyin";
         };
         globalOptions = {
           Behavior = {
