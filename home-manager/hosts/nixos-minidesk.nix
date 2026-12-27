@@ -12,7 +12,6 @@
     outputs.homeManagerModules.tmux
     outputs.homeManagerModules.atuin
     outputs.homeManagerModules.llm
-    outputs.homeManagerModules.fcitx5
     outputs.homeManagerModules.easyeffects
     ../syncthing.nix
   ];

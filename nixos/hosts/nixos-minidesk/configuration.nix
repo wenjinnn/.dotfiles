@@ -10,12 +10,46 @@ let
   genshinAagl = pkgs.writeShellScriptBin "genshin-aagl" ''
     exec /run/current-system/sw/bin/anime-game-launcher --run-game "$@"
   '';
+  ibusPackage = config.i18n.inputMethod.package;
+  steamSession = pkgs.writeShellScript "minidesk-steam-session" ''
+    set -uo pipefail
+
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+
+    ${ibusPackage}/bin/ibus-daemon --xim --panel=disable &
+    ibus_pid=$!
+    cleanup() {
+      kill "$ibus_pid" 2>/dev/null || true
+      wait "$ibus_pid" 2>/dev/null || true
+    }
+    trap cleanup EXIT
+
+    ibus_ready=0
+    for _ in {1..50}; do
+      if ${ibusPackage}/bin/ibus list-engine --name-only 2>/dev/null | ${pkgs.gnugrep}/bin/grep -Fxq pinyin; then
+        ibus_ready=1
+        break
+      fi
+      ${pkgs.coreutils}/bin/sleep 0.1
+    done
+    if [ "$ibus_ready" -ne 1 ]; then
+      echo "IBus pinyin engine did not become ready; refusing to start Steam" >&2
+      exit 1
+    fi
+
+    export QT_IM_MODULE=ibus
+    export XMODIFIERS=@im=ibus
+    export SDL_IM_MODULE=ibus
+    export GLFW_IM_MODULE=ibus
+    ${config.programs.steam.package}/bin/steam -pipewire-dmabuf -gamepadui -steamdeck -steamos3
+  '';
   steamLauncher = pkgs.writeShellScript "minidesk-steam" ''
     set -o pipefail
     ${pkgs.gamescope}/bin/gamescope \
       --prefer-vk-device 1002:747e \
       --hdr-enabled --hdr-itm-enabled -f -O HDMI-A-1 --mangoapp --rt --steam --force-grab-cursor \
-      -- ${config.programs.steam.package}/bin/steam -pipewire-dmabuf -gamepadui -steamdeck -steamos3 2>&1 | \
+      -- ${steamSession} 2>&1 | \
       ${pkgs.systemd}/bin/systemd-cat --identifier=minidesk-gamescope
   '';
 in
@@ -38,6 +72,12 @@ in
 
   networking.hostName = "nixos-minidesk";
   networking.networkmanager.enable = true;
+
+  i18n.inputMethod = {
+    enable = true;
+    type = "ibus";
+    ibus.engines = [ pkgs.ibus-engines.pinyin ];
+  };
 
   boot.initrd.availableKernelModules = [
     "nvme"
