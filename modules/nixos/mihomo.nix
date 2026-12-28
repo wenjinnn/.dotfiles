@@ -12,7 +12,7 @@ let
     "flannel.1"
     "veth*"
   ];
-  providerNoticeExcludeFilter = builtins.toJSON "(?i)(此服务流量已用尽|流量已用尽|流量用尽|流量耗尽|剩余:\\s*-[0-9.]+\\s*GB|到期:\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}|所有倍率节点|不受倍率限制|拉取于|[0-9]+\\s*天后重置流量)";
+  providerNoticeExcludeFilter = builtins.toJSON "(?i)(此服务流量已用尽|流量已用尽|流量用尽|流量耗尽|剩余:\\s*-[0-9.]+\\s*GB|剩余:\\s*[0-9.]+\\s*GB\\s*/\\s*总计:\\s*[0-9.]+\\s*GB|到期:\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}|所有倍率节点|不受倍率限制|拉取于|[0-9]+\\s*天后重置流量)";
 in
 {
   imports = with outputs.nixosModules; [
