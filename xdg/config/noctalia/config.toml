@@ -5,11 +5,21 @@ enabled = true
 order = [ "default" ]
 
     [bar.default]
-    background_opacity = 0.99999997764825821
+    background_opacity = 0.9999999776482582
     center = [ "audio_visualizer", "media", "clock", "notifications" ]
     end = [ "tray", "sysmon", "network", "bluetooth", "volume", "input_volume", "brightness", "battery", "control-center" ]
     position = "left"
-    start = [ "launcher", "clipboard", "caffeine", "wallpaper", "workspaces", "active_window", "privacy" ]
+    start = [
+        "launcher",
+        "clipboard",
+        "color_picker",
+        "screenshot",
+        "caffeine",
+        "wallpaper",
+        "workspaces",
+        "active_window",
+        "privacy"
+    ]
 
 [battery]
 warning_threshold = 15
@@ -60,12 +70,12 @@ behavior_order = [ "lock", "screen-off", "lock-and-suspend", "Lock & Screen Off"
     [idle.behavior."Lock & Screen Off"]
     action = "command"
     command = "noctalia msg dpms-off && loginctl lock-session"
-    enabled = true
+    enabled = false
     timeout = 600.0
 
     [idle.behavior.lock]
     action = "lock"
-    enabled = false
+    enabled = true
     timeout = 600.0
 
     [idle.behavior.lock-and-suspend]
@@ -75,7 +85,7 @@ behavior_order = [ "lock", "screen-off", "lock-and-suspend", "Lock & Screen Off"
 
     [idle.behavior.screen-off]
     action = "screen_off"
-    enabled = false
+    enabled = true
     timeout = 600.0
 
 [keybinds]
@@ -94,7 +104,8 @@ widget_order = [
     "lockscreen-login-box@HDMI-A-1",
     "lockscreen-login-box@eDP-1",
     "lockscreen-widget-0000000000000001",
-    "lockscreen-widget-0000000000000002"
+    "lockscreen-widget-0000000000000002",
+    "lockscreen-login-box@HDMI-A-4"
 ]
 
     [lockscreen_widgets.grid]
@@ -105,16 +116,16 @@ widget_order = [
     [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1"]
     box_height = 196.0
     box_width = 720.0
-    cx = 960.0
-    cy = 961.0
+    cx = 768.0
+    cy = 768.7999877929688
     output = "HDMI-A-1"
-    placement_height = 1080.0
-    placement_width = 1920.0
+    placement_height = 864.0
+    placement_width = 1536.0
     rotation = 0.0
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -125,6 +136,37 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-4"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 767.9999389648438
+    cy = 791.199951171875
+    output = "HDMI-A-4"
+    placement_height = 864.0
+    placement_width = 1536.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-4".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -141,7 +183,7 @@ widget_order = [
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.0
         background_radius = 12.0
         center_password_text = false
@@ -152,6 +194,8 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -307,16 +351,19 @@ wallpaper_scheme = "m3-rainbow"
 directory = "/home/wenjin/Pictures/Wallpaper"
 
     [wallpaper.default]
-    path = "/home/wenjin/Pictures/Wallpaper/bing/20260809-JMTjibaou_ROW6533820010_UHD.jpg"
+    path = "/home/wenjin/Pictures/Wallpaper/bing/20241006-ElbePhilharmonic_JA-JP5541486306_UHD.jpg"
 
     [wallpaper.last]
-    path = "/home/wenjin/Pictures/Wallpaper/bing/20260809-JMTjibaou_ROW6533820010_UHD.jpg"
+    path = "/home/wenjin/Pictures/Wallpaper/bing/20241006-ElbePhilharmonic_JA-JP5541486306_UHD.jpg"
 
     [wallpaper.monitors.HDMI-A-1]
-    path = "/home/wenjin/Pictures/Wallpaper/bing/20260310-SpringIceland_ROW2538267892_UHD.jpg"
+    path = "/home/wenjin/Pictures/Wallpaper/bing/20221022-KarstMountains_EN-US4446699673_UHD.jpg"
+
+    [wallpaper.monitors.HDMI-A-4]
+    path = "/home/wenjin/Pictures/Wallpaper/bing/20241024-BodieCalifornia_ROW2634514963_UHD.jpg"
 
     [wallpaper.monitors.eDP-1]
-    path = "/home/wenjin/Pictures/Wallpaper/bing/20260809-JMTjibaou_ROW6533820010_UHD.jpg"
+    path = "/home/wenjin/Pictures/Wallpaper/bing/20241006-ElbePhilharmonic_JA-JP5541486306_UHD.jpg"
 
     [[wallpaper.favorite]]
     path = "/home/wenjin/Pictures/Wallpaper/bing/20260803-BoatsMalta_ROW6191359643_UHD.jpg"
@@ -349,7 +396,8 @@ show_value = false
 stat = "cpu_temp"
 
 [widget.tray]
-hide_passive = false
+drawer = true
+hide_passive = true
 
 [widget.volume]
 show_label = false
