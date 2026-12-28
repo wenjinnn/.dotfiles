@@ -6,8 +6,19 @@ order = [ "default" ]
 
     [bar.default]
     background_opacity = 0.9999999776482582
-    center = [ "audio_visualizer", "media", "clock", "notifications" ]
-    end = [ "tray", "sysmon", "network", "bluetooth", "volume", "input_volume", "brightness", "battery", "control-center" ]
+    center = [ "notifications", "clock", "media", "audio_visualizer" ]
+    end = [
+        "tray",
+        "weather",
+        "sysmon",
+        "network",
+        "bluetooth",
+        "volume",
+        "input_volume",
+        "brightness",
+        "battery",
+        "control-center"
+    ]
     position = "left"
     start = [
         "launcher",
