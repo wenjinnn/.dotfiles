@@ -9,14 +9,14 @@ let
   anthropic-skills = pkgs.fetchFromGitHub {
     owner = "anthropics";
     repo = "skills";
-    rev = "c82f95bc9d46711013adb11f692bcd915f559ce0";
-    sha256 = "sha256-nRGOpLtU+chTbXIm5j9nKTLWFhGz4I16NF3f0GAZibU=";
+    rev = "719bc4d770751e89b8937629f83a2f87bcdef070";
+    sha256 = "sha256-xpSuQcB2C81rJ4PZmTVooP7ZImtxVAbYtRzOsiNC2/I=";
   };
   juliusbrussee-caveman = pkgs.fetchFromGitHub {
     owner = "JuliusBrussee";
     repo = "caveman";
-    rev = "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97";
-    sha256 = "sha256-Hra/NLY0SHebQ/UtflCmbmQ2+jGlYnNFcRpi0lqNTpE=";
+    rev = "95227c7c981aa64e97c2398cb3d704e2612fe4b7";
+    sha256 = "sha256-I+2vZbJu/HXtbxy3pHch7eIymKoi3QxZ5zzUNmxBcTQ=";
   };
   obra-superpowers = pkgs.fetchFromGitHub {
     owner = "obra";
@@ -27,8 +27,8 @@ let
   mattpocock-skills-src = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "6634aff3416b6cd9cc6ac825ab68349096ff35eb";
-    sha256 = "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=";
+    rev = "a4351dd7ce7ab86cc94a183efb05abaccbae2470";
+    sha256 = "sha256-eypp4zpMWzfbE2vC3VZoNG/eOM4QcpPye50PMTPE6L4=";
   };
   dietrichgebert-ponytail = pkgs.fetchFromGitHub {
     owner = "DietrichGebert";
@@ -39,17 +39,17 @@ let
   ppt-master-skill-src = pkgs.fetchFromGitHub {
     owner = "hugohe3";
     repo = "ppt-master";
-    rev = "54e7cf09fe9ce31d82360ab84c9e54a20865c460";
-    sha256 = "sha256-4a+0xkvY7vxSELFr9qFheqOybesqjiJ3YLGnnLfXJVQ=";
+    rev = "70c79e6f19d09583291b1c9bf26d406775ce210c";
+    sha256 = "sha256-VpHX2zQBeNHBHSjsyO+PAvWbrNqeniJN/peJ8uHndBo=";
   };
   ppt-master-skill = "${ppt-master-skill-src}/skills/ppt-master";
   xlsx = "${anthropic-skills}/skills/xlsx";
   pi-subagents-typebox = pkgs.stdenvNoCC.mkDerivation {
     pname = "pi-subagents-typebox";
-    version = "1.4.10";
+    version = "1.4.13";
     src = pkgs.fetchurl {
-      url = "https://registry.npmjs.org/typebox/-/typebox-1.4.10.tgz";
-      hash = "sha512-J4vXsQP+0BgbTD/VXngh2nNvCYDoOUmxX86q3f3CMXDns2O5P5HNezEspzwH3pBztHDy6rFQb6X6FqoXsZocqA==";
+      url = "https://registry.npmjs.org/typebox/-/typebox-1.4.13.tgz";
+      hash = "sha512-8yHx/kHpgzmk1hBFHGkx6ok2Ncsr2Y34Hm1jCxgVVw1ZsQvWT9x5bbRQN4u/YzD5qFTF9Bi64UlEEeaAljXsRQ==";
     };
     nativeBuildInputs = [ pkgs.gnutar ];
     dontUnpack = true;

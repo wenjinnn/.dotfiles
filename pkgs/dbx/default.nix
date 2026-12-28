@@ -39,12 +39,12 @@
 
 let
   pname = "dbx";
-  version = "0.6.84";
+  version = "0.6.85";
   src = fetchFromGitHub {
     owner = "t8y2";
     repo = "dbx";
-    rev = "1129ea4b1bb231da864fae5d47173e4d72c0cc22";
-    hash = "sha256-X5P+pZcykU+RTjXL/pZ2ix3SL4yAvzH189ns9sgX1mc=";
+    rev = "98d85d34e7c9213fc0508220984380da577523a1";
+    hash = "sha256-A7VfYBBneytw6nQtED15EhNXn+Gl4Sp7DtxhzkqXJm4=";
   };
   pnpm = pnpm_10;
   pnpmDeps = fetchPnpmDeps {
@@ -93,7 +93,7 @@ rustPlatform.buildRustPackage {
     src
     pnpmDeps
     ;
-  cargoHash = "sha256-UKrh7Mwjh5kX8KFEseuDfitnZIilcRkm1SPnm/Fpfeo=";
+  cargoHash = "sha256-TachYmf+BRpawrkKuKyDbKb+4qa4uB4o0iBl9V8HiLk=";
   doCheck = false;
   CARGO_PROFILE_RELEASE_LTO = "false";
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
