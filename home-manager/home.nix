@@ -36,7 +36,6 @@ in
     tmux
     llm
     theme
-    tuios
     fcitx5
     rex-rune
     # Or modules exported from other flakes (such as nix-colors):
@@ -80,24 +79,8 @@ in
     homeDirectory = "/home/${me.username}";
   };
 
-  # Add stuff for your user as you see fit:
-  programs.tuios = {
-    enable = true;
-    settings.appearance = {
-      border_style = "hidden";
-      dockbar_position = "top";
-      dock_pill_caps = false;
-      sidebar.sections = "sessions:25,terminals,agents:50,files:50";
-      sidebar.files_style = "tree";
-      sidebar.file_icons = false;
-      sidebar.header_style = "plain";
-      window_title_position = "top";
-      window_title_style = "tab";
-    };
-  };
   # programs.neovim.enable = true;
   home.packages = with pkgs; [
-    pywalfox-native
     # # Adds the 'hello' command to your environment. It prints a friendly
     # # "Hello, world!" when run.
     # pkgs.hello
@@ -139,7 +122,6 @@ in
     killall
     autossh
     sshfs
-    mermaid-cli
     mermaid-filter
     yq
     quicktype
