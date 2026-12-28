@@ -1,11 +1,11 @@
 {
   "plugins": {
     "SchemaStore.nvim": {
-      "rev": "0cb3bd8fb50772b568e1bb175e893ebf77571876",
+      "rev": "c0d0c784f2be152608edd9ce14d0a5142f0f2891",
       "src": "https://github.com/b0o/SchemaStore.nvim"
     },
     "codecompanion.nvim": {
-      "rev": "ce09e2f68ab377a40227d1b46876156696dffdc1",
+      "rev": "e4a7dd33519b6fc379f62fc16d794dbb9113e4db",
       "src": "https://github.com/olimorris/codecompanion.nvim"
     },
     "conform.nvim": {
@@ -21,11 +21,11 @@
       "src": "https://github.com/rafamadriz/friendly-snippets"
     },
     "mini.nvim": {
-      "rev": "f611abdd2ce4fc5851ff971b914848c98054fe46",
+      "rev": "017e1379c5a2670f4556de5354c2b8598976cb5e",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "minuet-ai.nvim": {
-      "rev": "3f925afd14575322af5ac48eb3039e294d153807",
+      "rev": "c54445d81c9f92dbac2539325c98e014e9603b21",
       "src": "https://github.com/milanglacier/minuet-ai.nvim"
     },
     "neogen": {
@@ -49,23 +49,23 @@
       "src": "https://codeberg.org/mfussenegger/nvim-lint"
     },
     "nvim-lspconfig": {
-      "rev": "6658acf2ccc5234cc779207df69e0c82abb6b5f4",
+      "rev": "d74c816c4917a3b752adb68b24f82c3900088705",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-treesitter": {
-      "rev": "194492ac65136f5ad94e1815624cc8c2c59851c1",
+      "rev": "d86b5a1fd44471614162e03af641480136472313",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-treesitter-context": {
-      "rev": "020b45f4e7ae427bbd1f2379079c13b34319fd3b",
+      "rev": "31ec3ecf0e9b3b62d6e725e4aeba5c4d19699800",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-context"
     },
     "nvim-treesitter-textobjects": {
-      "rev": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",
+      "rev": "34c0fd669f59b4e4f3d5d0e35989007cce9d7a4c",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-textobjects"
     },
     "obsidian.nvim": {
-      "rev": "7be983952cc1106c6466eaf6737cf1baaaace9f9",
+      "rev": "1e8bf4169f4290e496185a0583ae8bd3ab537d5c",
       "src": "https://github.com/obsidian-nvim/obsidian.nvim"
     },
     "one-small-step-for-vimkind": {
@@ -109,7 +109,7 @@
       "src": "https://github.com/tpope/vim-speeddating"
     },
     "vim-test": {
-      "rev": "82e34ba2dcd367c647bf3e03d2c010f6a57d6b2b",
+      "rev": "5228f530e4dbc65e85c218d52010fa6d318ab8be",
       "src": "https://github.com/vim-test/vim-test"
     }
   }
