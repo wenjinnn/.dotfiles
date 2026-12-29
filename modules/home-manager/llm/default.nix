@@ -376,7 +376,6 @@ in
           defaultThinkingLevel = "high";
           retry.maxRetries = 100;
           tuiMode = "regular";
-          theme = "system";
           # quietStartup = true;
           subagents = {
             agentOverrides = {
