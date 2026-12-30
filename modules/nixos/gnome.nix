@@ -5,7 +5,8 @@
   config,
   pkgs,
   ...
-}: {
+}:
+{
   services.xserver = {
     displayManager.gdm.enable = true;
     desktopManager.gnome = {
@@ -29,6 +30,13 @@
       gnome-console
       gnome-text-editor
       gedit
+      file-roller
+      baobab
+      nautilus
+      nautilus-python
+      gnome-calculator
+      gnome-clocks
+      gnome-software # for flatpak
     ])
     ++ (with pkgs.gnome; [
       cheese # webcam tool

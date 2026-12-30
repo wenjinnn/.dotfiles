@@ -46,7 +46,6 @@ in
     waydroid
     bluetooth
     mail
-    steam
     de
     fingerprint
     (k3s {
