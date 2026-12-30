@@ -256,17 +256,6 @@ in
       enable = true;
       enableBashIntegration = true;
     };
-    mangohud = {
-      enable = true;
-      settings = {
-        cpu_temp = true;
-        gpu_temp = true;
-        ram = true;
-        vram = true;
-        font_scale = lib.mkForce 2;
-        background_alpha = lib.mkForce 0.3;
-      };
-    };
     fastfetch.enable = true;
     distrobox.enable = true;
     bat.enable = true;
