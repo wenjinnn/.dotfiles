@@ -74,7 +74,13 @@
     pulseaudio
     gnupg
     xrdb
-    luciole
+    file-roller
+    baobab
+    nautilus
+    nautilus-python
+    gnome-calculator
+    gnome-clocks
+    gnome-software # for flatpak
   ];
   xdg.dataFile."nautilus-python/extensions/image_tools_extension.py".source =
     ../../xdg/data/nautilus-python/extensions/image_tools_extension.py;
