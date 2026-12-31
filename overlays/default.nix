@@ -69,11 +69,12 @@
         };
       }
     );
-    # rss2email from main branch that support lmtp feature
     mitmproxy = prev.mitmproxy.overridePythonAttrs (old: {
       disabledTests = (old.disabledTests or [ ]) ++ [ "test_emudhra" ];
     });
+    # rss2email from main branch that support lmtp feature
     rss2email = prev.rss2email.overrideAttrs (old: {
+      version = "3.12.2";
       src = prev.pkgs.fetchFromGitHub {
         owner = "rss2email";
         repo = "rss2email";
