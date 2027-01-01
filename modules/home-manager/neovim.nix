@@ -1,9 +1,14 @@
 {
   inputs,
   config,
+  lib,
   pkgs,
   ...
 }:
+let
+  nvimDir = "${config.home.sessionVariables.DOTFILES}/xdg/config/nvim";
+  linkNvim = path: config.lib.file.mkOutOfStoreSymlink "${nvimDir}/${path}";
+in
 {
   home.packages = (
     with pkgs;
@@ -55,9 +60,12 @@
     ]
   );
   xdg.configFile = {
-    nvim = {
-      source = config.lib.file.mkOutOfStoreSymlink "${config.home.sessionVariables.DOTFILES}/xdg/config/nvim";
-    };
+    "nvim/after".source = linkNvim "after";
+    "nvim/colors".source = linkNvim "colors";
+    "nvim/lua".source = linkNvim "lua";
+    "nvim/plugin".source = linkNvim "plugin";
+    "nvim/snippets".source = linkNvim "snippets";
+    "nvim/nvim-pack-lock.json".source = linkNvim "nvim-pack-lock.json";
     "vale/.vale.ini".text = ''
       MinAlertLevel = suggestion
 
@@ -72,7 +80,7 @@
     vimAlias = true;
     vimdiffAlias = true;
     defaultEditor = true;
-    sideloadInitLua = true;
+    initLua = lib.mkOrder 2000 (builtins.readFile ../../xdg/config/nvim/init.lua);
 
     extraWrapperArgs = [
       "--suffix"

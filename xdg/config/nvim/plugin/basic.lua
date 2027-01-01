@@ -7,7 +7,7 @@ vim.pack.add({
 })
 
 --- COLORSCHEME
-vim.cmd.colorscheme('wenvim-gruvchad')
+-- vim.cmd.colorscheme('wenvim-gruvchad')
 
 require('mini.misc').setup()
 MiniMisc.setup_auto_root()

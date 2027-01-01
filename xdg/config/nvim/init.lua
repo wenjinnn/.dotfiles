@@ -3,7 +3,6 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = '\\'
 vim.cmd.packadd('old-zip')
 
-
 -- Set the clipboard provider synchronously at startup, before any plugin,
 -- autocmd or RPC client (vscode-neovim/firenvim/preview) can touch the "+"
 -- register. Neovim resolves the provider on first register access and locks
@@ -31,6 +30,7 @@ elseif not vim.env.SSH_TTY and vim.fn.has('wsl') == 1 then
 end
 
 require('wenvim').setup()
+wenvim.color.setup_hl()
 
 vim.schedule(function()
   vim.diagnostic.config({ virtual_text = true })
