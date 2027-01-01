@@ -64,7 +64,6 @@ in
     firewall
     systemd-boot
     strata
-    rex
     (k3s {
       serverAddr = "https://nixos.ts.wenjin.me:6443";
     })

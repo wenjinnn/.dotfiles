@@ -83,26 +83,27 @@ in
           map
             (host: {
               collapsed = false;
-              endpoint = if hostName == host.name then "unix:///run/rex/server.sock" else host.endpoint;
+              endpoint =
+                if hostName == host.name then "unix://${config.xdg.stateHome}/rex/rune.sock" else host.endpoint;
               label = host.name;
               remote_control = true;
             })
             [
               {
                 name = "nixos";
-                endpoint = "ssh://${config.home.username}@nixos/run/rex/server.sock";
+                endpoint = "ssh://${config.home.username}@nixos${config.xdg.stateHome}/rex/rune.sock";
               }
               {
                 name = "nixos-rpi5";
-                endpoint = "ssh://${config.home.username}@nixos-rpi5/run/rex/server.sock";
+                endpoint = "ssh://${config.home.username}@nixos-rpi5${config.xdg.stateHome}/rex/rune.sock";
               }
               {
                 name = "nixos-wsl";
-                endpoint = "ssh://${config.home.username}@nixos-wsl:2222/run/rex/server.sock";
+                endpoint = "ssh://${config.home.username}@nixos-wsl:2222${config.xdg.stateHome}/rex/rune.sock";
               }
               {
                 name = "nixos-minidesk";
-                endpoint = "ssh://${config.home.username}@nixos-minidesk/run/rex/server.sock";
+                endpoint = "ssh://${config.home.username}@nixos-minidesk${config.xdg.stateHome}/rex/rune.sock";
               }
             ];
         interface.pane_padding_vertical = 3.0;

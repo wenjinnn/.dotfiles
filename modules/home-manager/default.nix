@@ -44,6 +44,7 @@
   ghostty = import ./ghostty.nix;
   tuios = import ./tuios.nix;
   rex-rune = import ./rex-rune.nix;
+  rex-server = import ./rex-server.nix;
   noctalia = import ./noctalia.nix;
   umbriel = import ./umbriel.nix;
 }

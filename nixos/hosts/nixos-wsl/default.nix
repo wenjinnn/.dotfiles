@@ -21,7 +21,6 @@
     inputs.nixos-wsl.nixosModules.default
     ../../configuration.nix
     outputs.nixosModules.mail
-    outputs.nixosModules.rex
 
     # Or modules from other flakes (such as nixos-hardware):
     # inputs.hardware.nixosModules.common-cpu-amd

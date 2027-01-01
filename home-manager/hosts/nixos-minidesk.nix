@@ -13,6 +13,7 @@
     outputs.homeManagerModules.atuin
     outputs.homeManagerModules.llm
     outputs.homeManagerModules.easyeffects
+    outputs.homeManagerModules.rex-server
     ../syncthing.nix
   ];
 

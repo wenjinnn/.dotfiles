@@ -40,7 +40,6 @@ in
     # If you want to use modules your own flake exports (from modules/nixos):
     interception-tools
     firewall
-    rex
     virt
     systemd-boot
     waydroid

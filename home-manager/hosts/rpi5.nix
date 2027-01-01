@@ -12,6 +12,7 @@
     outputs.homeManagerModules.tmux
     outputs.homeManagerModules.atuin
     outputs.homeManagerModules.llm
+    outputs.homeManagerModules.rex-server
     ../syncthing.nix
   ];
 
