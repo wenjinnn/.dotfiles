@@ -68,6 +68,7 @@
     qq
     wemeet
     wpsoffice-cn
+    jellyfin-mpv-shim
     inputs.winapps.packages.${pkgs.stdenv.hostPlatform.system}.winapps
     inputs.winapps.packages.${pkgs.stdenv.hostPlatform.system}.winapps-launcher
     # nur.repos.xddxdd.dingtalk
