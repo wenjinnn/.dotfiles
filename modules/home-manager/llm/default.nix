@@ -380,15 +380,15 @@ in
           subagents = {
             agentOverrides = {
               oracle = {
-                model = "openai-codex/gpt-6.1-sol";
+                model = "openai-codex/gpt-6.3-astra";
                 thinking = "xhigh";
               };
               researcher = {
-                model = "openai-codex/gpt-6.1-sol";
+                model = "openai-codex/gpt-6.3-astra";
                 thinking = "high";
               };
               reviewer = {
-                model = "openai-codex/gpt-6.1-sol";
+                model = "openai-codex/gpt-6.3-astra";
                 thinking = "high";
               };
             };
