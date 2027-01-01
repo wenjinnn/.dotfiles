@@ -37,6 +37,9 @@
 
   services.remmina.enable = true;
   services.jellyfin-mpv-shim.enable = true;
+  systemd.user.services.jellyfin-mpv-shim.Service.Environment = [
+    "JELLYFIN_MPV_SHIM_UI_FONT=${pkgs.sarasa-gothic}/share/fonts/truetype/Sarasa-Regular.ttc"
+  ];
 
   programs = {
     obs-studio = {
