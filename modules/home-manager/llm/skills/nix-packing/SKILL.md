@@ -17,7 +17,7 @@ Add any package to a Nix repository — a nixpkgs-existing reference, a pi/npm e
 
 ## Prerequisites
 
-- Working directory: a flake repository root (contains `flake.nix`; pi packages live under `pkgs/pi-packages/`)
+- Working directory: a flake repository root (contains `flake.nix`; custom packages live under `pkgs/`)
 - Nix with flakes enabled
 - npm (only for npm-dependency packages, to generate lock files)
 
@@ -69,18 +69,18 @@ pkgs.fetchFromGitHub {
      package-lock.json > package-lock-cleaned.json
    ```
 
-3. Copy it to the repo's lock dir (e.g. `pkgs/pi-packages/locks/<name>-<version>.json`, per repo convention)
+3. Copy it to the package's lock dir (e.g. `pkgs/<package>/locks/<name>-<version>.json`)
 4. Discover `npmDepsHash`: build with a placeholder hash and read the `got:` value from the error
 
 ### Step 4: Single-package build
 
-- `nix build .#<pkg-attr>` (e.g. `nix build .#piPackages."<scope>/<name>"`) — NOT a full system rebuild
+- `nix build .#<pkg-attr>` — NOT a full system rebuild
 - Hash mismatch → update with the `got:` value and rebuild; never disable the sandbox or relax fixed-output downloads
 - Verify the output: `ls result/`, and `ls result/node_modules/` when it has dependencies
 
 ### Step 5: Wire into the declaration source
 
-- Add the package entry to the repo's package set (`pkgs/pi-packages/default.nix` for pi packages; overlays for custom packages)
+- Add the package entry to `pkgs/default.nix` so the flake exports it
 - Add it to the repo's update checker if one exists (`scripts/check-updates.sh` PACKAGE_SOURCES)
 - Back up runtime data owned by the package BEFORE switching (see `secrets.md` in nix-first: runtime data never goes into the store)
 
