@@ -39,6 +39,7 @@ in
     fcitx5
     rex-rune
     rex-server
+    ssh
     # Or modules exported from other flakes (such as nix-colors):
     # inputs.nix-colors.homeManagerModules.default
 

@@ -47,4 +47,5 @@
   rex-server = import ./rex-server.nix;
   noctalia = import ./noctalia.nix;
   umbriel = import ./umbriel.nix;
+  ssh = import ./ssh.nix;
 }
