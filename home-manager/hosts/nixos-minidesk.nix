@@ -6,15 +6,16 @@
   ...
 }:
 {
-  imports = [
+  imports = with outputs.homeManagerModules; [
     inputs.sops-nix.homeManagerModules.sops
-    outputs.homeManagerModules.starship
-    outputs.homeManagerModules.tmux
-    outputs.homeManagerModules.atuin
-    outputs.homeManagerModules.llm
-    outputs.homeManagerModules.easyeffects
-    outputs.homeManagerModules.rex-server
-    outputs.homeManagerModules.syncthing
+    starship
+    tmux
+    atuin
+    llm
+    easyeffects
+    rex-server
+    syncthing
+    cli
   ];
 
   nixpkgs = {
@@ -30,12 +31,6 @@
     homeDirectory = "/home/${me.username}";
     stateVersion = "26.05";
     sessionVariables.SOPS_SECRETS = "${config.home.homeDirectory}/.dotfiles/secrets.yaml";
-  };
-
-  programs.bash.enable = true;
-  programs.btop = {
-    enable = true;
-    settings.vim_keys = true;
   };
 
   systemd.user.services.easyeffects = {

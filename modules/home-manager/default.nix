@@ -49,4 +49,5 @@
   noctalia = import ./noctalia.nix;
   umbriel = import ./umbriel.nix;
   ssh = import ./ssh.nix;
+  cli = import ./cli.nix;
 }
