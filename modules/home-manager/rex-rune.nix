@@ -77,8 +77,8 @@ in
     userSettings = mkOption {
       inherit (jsonFormat) type;
       default = {
-        chrome_theme = "gruvbox_dark";
-        dark_chrome_theme = "gruvbox_dark";
+        chrome_theme = "ghostty:Gruvbox Dark Hard";
+        dark_chrome_theme = "ghostty:Gruvbox Dark Hard";
         hosts =
           map
             (host: {
