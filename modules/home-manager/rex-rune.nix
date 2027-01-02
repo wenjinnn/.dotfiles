@@ -231,7 +231,7 @@ in
           if [[ -v DRY_RUN ]]; then
             echo "Would install Rex's Pi skill integration"
           else
-            ${lib.getExe pkgs.rex} skill setup --agent pi
+            ${lib.getExe pkgs.rex} skill setup --agent pi >/dev/null
           fi
         '';
       }
