@@ -39,6 +39,7 @@
   systemd.user.services.jellyfin-mpv-shim.Service.Environment = [
     "JELLYFIN_MPV_SHIM_UI_FONT=${pkgs.sarasa-gothic}/share/fonts/truetype/Sarasa-Regular.ttc"
   ];
+  systemd.user.services.rex.Service.Environment = [ "WAYLAND_DISPLAY=wayland-0" ];
 
   programs = {
     obs-studio = {
