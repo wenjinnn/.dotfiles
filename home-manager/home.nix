@@ -29,6 +29,7 @@ in
     lang
     translate-shell
     sops
+    syncthing
     mail
     mpd
     rclone
@@ -45,7 +46,6 @@ in
 
     # You can also split up your configuration and import pieces of it here:
     # ./nvim.nix
-    ./syncthing.nix
   ];
 
   nixpkgs = {

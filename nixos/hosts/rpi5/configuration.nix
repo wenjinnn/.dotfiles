@@ -27,25 +27,6 @@ let
       };
     };
   };
-  syncthingBaseSettings = builtins.fromJSON (
-    builtins.readFile ../../../home-manager/syncthing-settings.json
-  );
-  syncthingSettings = syncthingBaseSettings // {
-    devices = lib.removeAttrs syncthingBaseSettings.devices [ "nixos-rpi5" ];
-    folders = lib.mapAttrs (
-      _: folder:
-      folder
-      // {
-        devices = lib.filter (device: device != "nixos-rpi5") folder.devices;
-      }
-    ) syncthingBaseSettings.folders;
-  };
-  syncthingFolderAcl = pkgs.writeShellScript "syncthing-folder-acl" ''
-    set -euo pipefail
-    ${lib.concatMapStringsSep "\n" (
-      path: "${pkgs.acl}/bin/setfacl -R -m u:syncthing:rwX -- ${lib.escapeShellArg path}"
-    ) (builtins.attrNames syncthingBaseSettings.folders)}
-  '';
   jellyfinMediaParents = [ "/mnt/data" ];
   jellyfinMediaPaths = map (directory: "/mnt/data/${directory}") [
     "Music"
@@ -370,15 +351,6 @@ in
       # dnsmasq/openresolv owns /etc/resolv.conf on this host.
       extraSetFlags = [ "--accept-dns=false" ];
     };
-    syncthing = {
-      enable = true;
-      openDefaultPorts = true;
-      guiAddress = "http://0.0.0.0:8384";
-      settings = syncthingSettings;
-      # Preserve any existing Pi-only peers/folders while adding the shared set.
-      overrideDevices = false;
-      overrideFolders = false;
-    };
     amule = {
       user = me.username;
       enable = true;
@@ -607,16 +579,6 @@ in
   # It will use `systemctl restart` rather than stopping it with `systemctl stop`
   # followed by a delayed `systemctl start`.
   systemd.services = {
-    syncthing-folder-acl = {
-      description = "Grant Syncthing access to the shared folder";
-      before = [ "syncthing.service" ];
-      requiredBy = [ "syncthing.service" ];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        ExecStart = syncthingFolderAcl;
-      };
-    };
     iwd-ap = {
       description = "Start the iwd access point";
       wantedBy = [ "multi-user.target" ];

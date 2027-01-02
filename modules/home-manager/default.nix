@@ -25,6 +25,7 @@
   starship = import ./starship.nix;
   atuin = import ./atuin.nix;
   sops = import ./sops.nix;
+  syncthing = import ./syncthing;
   mail = import ./mail.nix;
   zellij = import ./zellij.nix;
   mpd = import ./mpd.nix;

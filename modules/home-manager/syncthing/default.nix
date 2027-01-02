@@ -5,7 +5,7 @@
   ...
 }:
 let
-  baseSettings = builtins.fromJSON (builtins.readFile ./syncthing-settings.json);
+  baseSettings = builtins.fromJSON (builtins.readFile ./settings.json);
   settings = baseSettings // {
     devices = lib.removeAttrs baseSettings.devices [ hostName ];
     folders = lib.mapAttrs (

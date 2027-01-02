@@ -13,7 +13,7 @@
     outputs.homeManagerModules.atuin
     outputs.homeManagerModules.llm
     outputs.homeManagerModules.rex-server
-    ../syncthing.nix
+    outputs.homeManagerModules.syncthing
   ];
 
   programs.bash.enable = true;
@@ -46,7 +46,6 @@
       MIMO_API_KEY = { };
       GEMINI_API_KEY = { };
       OPENROUTER_API_KEY = { };
-      SYNCTHING_GUI_PASSWORD = { };
     };
   };
 }

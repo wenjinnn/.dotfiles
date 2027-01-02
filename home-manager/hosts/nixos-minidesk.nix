@@ -14,7 +14,7 @@
     outputs.homeManagerModules.llm
     outputs.homeManagerModules.easyeffects
     outputs.homeManagerModules.rex-server
-    ../syncthing.nix
+    outputs.homeManagerModules.syncthing
   ];
 
   nixpkgs = {
@@ -55,7 +55,6 @@
       MIMO_API_KEY = { };
       GEMINI_API_KEY = { };
       OPENROUTER_API_KEY = { };
-      SYNCTHING_GUI_PASSWORD = { };
     };
   };
 }

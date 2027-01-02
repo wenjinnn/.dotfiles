@@ -64,8 +64,8 @@
     "connectionPriorityUpgradeThreshold": 0
   },
   "devices": {
-    "rpi5": {
-      "name": "rpi5",
+    "nixos-rpi5": {
+      "name": "nixos-rpi5",
       "addresses": [
         "dynamic"
       ],
@@ -85,7 +85,30 @@
       "remoteGUIPort": 0,
       "numConnections": 0,
       "group": "",
-      "id": "EIKETEA-S3BWODI-B6Q7D3A-4SKDJAF-AMDG72O-VSCFUEE-T7OIFNV-PGJWIQQ"
+      "id": "7VP3KXF-VDDFWUY-FONRQ25-5ZCXKGE-CRLGUJ7-IVBG5ET-56YZC4Q-KUAINQW"
+    },
+    "nixos-minidesk": {
+      "name": "nixos-minidesk",
+      "addresses": [
+        "dynamic"
+      ],
+      "compression": "metadata",
+      "certName": "",
+      "introducer": false,
+      "skipIntroductionRemovals": false,
+      "introducedBy": "",
+      "paused": false,
+      "allowedNetworks": [],
+      "autoAcceptFolders": false,
+      "maxSendKbps": 0,
+      "maxRecvKbps": 0,
+      "ignoredFolders": [],
+      "maxRequestKiB": 0,
+      "untrusted": false,
+      "remoteGUIPort": 0,
+      "numConnections": 0,
+      "group": "",
+      "id": "VJ76TPL-FQNE73P-D7V25X7-A66W5IV-QOTVGXE-CTOZKUJ-33SLEIB-EBYFVQX"
     },
     "nixos-wsl": {
       "name": "nixos-wsl",
@@ -142,7 +165,8 @@
       "path": "/home/wenjin/Sync",
       "type": "sendreceive",
       "devices": [
-        "rpi5",
+        "nixos-rpi5",
+        "nixos-minidesk",
         "nixos-wsl",
         "nixos"
       ],
