@@ -208,6 +208,7 @@ in
             keys = [ "ctrl+shift+j" ];
           }
         ];
+        font_fallbacks = [ "Sarasa Mono SC" ];
         terminal.font.line_height = -20;
         terminal_theme = "follow_chrome";
       };
