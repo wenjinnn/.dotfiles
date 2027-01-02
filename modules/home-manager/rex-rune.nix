@@ -1,6 +1,7 @@
 {
   config,
   hostName ? null,
+  inputs,
   lib,
   pkgs,
   ...
@@ -14,6 +15,7 @@ let
     ;
 
   cfg = config.programs.rex-rune;
+  rexPackage = inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.rex;
   jsonFormat = pkgs.formats.json { };
   settingsFile = jsonFormat.generate "rex-rune-workspace" cfg.userSettings;
   settingsPath = "${config.xdg.configHome}/rex-rune/workspace.json";
@@ -231,7 +233,7 @@ in
           if [[ -v DRY_RUN ]]; then
             echo "Would install Rex's Pi skill integration"
           else
-            ${lib.getExe pkgs.rex} skill setup --agent pi >/dev/null
+            ${lib.getExe rexPackage} skill setup --agent pi >/dev/null
           fi
         '';
       }

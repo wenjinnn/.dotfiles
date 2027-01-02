@@ -1,22 +1,14 @@
 {
   config,
+  inputs,
   me,
-  outputs,
-  pkgs,
   ...
 }:
-let
-  rexNixSource = builtins.fetchTarball {
-    url = "https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz";
-    sha256 = "sha256-XsMHbwTwIsvGv53ffvOh1uXjt6u3FiDJWQxrCCQEXO0=";
-  };
-in
 {
-  imports = [ (import "${rexNixSource}/nixos-module.nix" outputs) ];
+  imports = [ inputs.rex.nixosModules.default ];
 
   services.rex = {
     enable = true;
-    package = pkgs.rex;
     user = me.username;
     tailscale = {
       enable = true;

@@ -1,5 +1,6 @@
 {
   lib,
+  inputs,
   pkgs,
   config,
   me,
@@ -9,6 +10,7 @@ let
   username = me.username;
   gmail = me.mail.gmail;
   outlook = me.mail.outlook;
+  rex = inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.rex;
   # for the follow script will be used in systemd unit, so we don't use ${sops_secrets} here
   sops_secrets = config.home.sessionVariables.SOPS_SECRETS;
   mutt_oauth2 = "${pkgs.neomutt}/share/neomutt/oauth2/mutt_oauth2.py";
@@ -58,7 +60,7 @@ let
   '';
   open_html = pkgs.writeShellScript "open_html" ''
     if [[ -n "''${REX_BLOCK:-}" ]]; then
-      exec ${lib.getExe pkgs.rex} open "$1"
+      exec ${lib.getExe rex} open "$1"
     fi
     exec ${pkgs.xdg-utils}/bin/xdg-open "$1"
   '';
