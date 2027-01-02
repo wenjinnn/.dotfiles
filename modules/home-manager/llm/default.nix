@@ -134,6 +134,7 @@ in
       # claude-agent-acp
       # codex-acp
       pi-acp
+      agent-browser
     ]
     ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [ qmd ];
 
@@ -402,6 +403,7 @@ in
             "npm:pi-web-access"
             "npm:context-mode"
             "npm:pi-memory"
+            "npm:pi-agent-browser-native"
             "npm:@earendil-works/pi-voice"
             "npm:@narumitw/pi-goal"
             "npm:@narumitw/pi-usage"

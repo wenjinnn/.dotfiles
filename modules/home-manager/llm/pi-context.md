@@ -29,3 +29,7 @@ Prefer delegating to subagents for heavy or parallelizable work instead of doing
 
 **Principle:** Before every non-trivial task, ask "should this be a subagent?" — if it is research, planning, review, or a separable chunk of work, delegate rather than doing it inline. Do not delegate trivial one-call operations where it only adds latency.
 </subagent-first>
+
+### Browser automation
+
+When using `agent-browser`, prefer Firefox (`--engine firefox`) if Firefox 150 or newer is installed. Do not install Chrome as a fallback.
