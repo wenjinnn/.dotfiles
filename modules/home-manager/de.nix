@@ -58,6 +58,8 @@
   };
 
   home.packages = with pkgs; [
+    wlrctl
+    wtype
     wl-clipboard
     wl-kbptr
     yt-dlp
